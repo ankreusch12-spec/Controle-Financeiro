@@ -281,8 +281,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     <div class="wrap tabs" role="tablist">
       <button class="tab" role="tab" type="button" data-tab="contas" aria-selected="true">Contas</button>
       <button class="tab" role="tab" type="button" data-tab="negativadas" aria-selected="false">Negativadas <span class="cnt" id="tab-neg-cnt" hidden>0</span></button>
-      <button class="tab" role="tab" type="button" data-tab="orcamento" aria-selected="false">Orçamento</button>
-      <button class="tab" role="tab" type="button" data-tab="historico" aria-selected="false">Histórico</button>
     </div>
   </nav>
 </header>
@@ -640,7 +638,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   }
 
   // ---------- menu ----------
-  const VIEWS=["contas","negativadas","orcamento","historico"];
+  const VIEWS=["contas","negativadas"];
   let viewAtual="contas";
   function mostrar(v){
     if(!VIEWS.includes(v))v="contas";
@@ -803,7 +801,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       const resta=t-u;li.appendChild(el("span","nums",resta>=0?"restam "+brl.format(resta):"passou "+brl.format(-resta)));
       ul.appendChild(li);
     });
-    $("aviso-orcamento").hidden=!alertas.length;
+    $("aviso-orcamento").hidden=true;
     $("aviso-orcamento-txt").textContent=alertas.length?"Atenção ao orçamento: "+alertas.join("; ")+".":"";
 
     // poupança
