@@ -264,7 +264,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <div><span class="lbl">Débito · em conta</span><span class="val" id="m-saldo">R$ 0,00</span><span class="sub" id="m-saldo-sub">conta, carteira e reservas</span></div>
       <div><span class="lbl">Crédito · limite livre</span><span class="val" id="m-limite">—</span><span class="sub" id="m-limite-sub">limite disponível no cartão</span></div>
       <div><span class="lbl">Renda mensal</span><span class="val" id="m-renda">R$ 0,00</span><span class="sub" id="m-renda-sub">salário e outras entradas</span><div class="bar" id="m-bar" hidden><span id="m-bar-fill"></span></div></div>
-      <div><span class="lbl">Contas a pagar já</span><span class="val" id="m-contas">R$ 0,00</span><span class="split" id="m-contas-split"></span><span class="sub">próximos 30 dias e atrasadas</span></div>
+      <div><span class="lbl">Contas a pagar já</span><span class="val" id="m-contas">R$ 0,00</span><span class="split" id="m-contas-split"></span><span class="sub">até o fim do mês e atrasadas</span></div>
       <div class="result" id="m-result"><span class="lbl" id="m-sobra-lbl">Sobra depois das contas</span><span class="val" id="m-sobra">R$ 0,00</span><span class="sub" id="m-sobra-sub">saldo menos as contas a pagar já</span></div>
     </div>
     <form class="money-form" id="money-form" hidden novalidate>
@@ -280,7 +280,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
   <section class="totals" aria-label="Resumo">
     <div class="tile"><span class="lbl">Total a pagar</span><span class="val" id="t-aberto">R$ 0,00</span><span class="split" id="t-aberto-split"></span><span class="sub" id="t-aberto-sub">0 dívidas</span></div>
-    <div class="tile"><span class="lbl">Vence em 30 dias</span><span class="val" id="t-30">R$ 0,00</span><span class="sub" id="t-30-sub">nenhum vencimento</span></div>
+    <div class="tile"><span class="lbl">Vence este mês</span><span class="val" id="t-30">R$ 0,00</span><span class="sub" id="t-30-sub">nenhum vencimento</span></div>
     <div class="tile alert"><span class="lbl">Atrasadas</span><span class="val" id="t-venc">R$ 0,00</span><span class="sub" id="t-venc-sub">nada em atraso</span></div>
     <div class="tile"><span class="lbl">Pago este mês</span><span class="val" id="t-pago">R$ 0,00</span><span class="sub" id="t-pago-sub">0 pagamentos</span></div>
   </section>
@@ -471,7 +471,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   const $ = (id)=>document.getElementById(id);
   let dividas=[], gastos=[], historico=[], dinheiro={}, orcamento={};
-  let store=null, filtro="Todas", confirmando=null, editId=null, histGravado=false, carregado=false;
+  let store=null, filtro="Todas", confirmando=null, pagando=null, editId=null, histGravado=false, carregado=false;
 
   ["f-categoria","g-cat"].forEach(id=>{CATEGORIAS.forEach(c=>{const o=document.createElement("option");o.textContent=c;$(id).appendChild(o);});});
 
@@ -537,7 +537,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     $("t-aberto-sub").textContent=plural(pendentes.length,"conta pendente","contas pendentes");
     splitEl($("t-aberto-split"),pendentes.filter(x=>forma(x)==="debito").reduce((s,x)=>s+restante(x),0),pendentes.filter(x=>forma(x)==="credito").reduce((s,x)=>s+restante(x),0));
 
-    const em30=abertas.filter(x=>x.vencimento&&diasAte(x.vencimento)<=30);
+    const em30=abertas.filter(noMes);
     $("t-30").textContent=brl.format(em30.reduce((s,x)=>s+(Number(x.valor)||0),0));
     $("t-30-sub").textContent=em30.length?plural(em30.length,"vencimento","vencimentos"):"nenhum vencimento";
 
@@ -646,6 +646,8 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     return lista;
   }
   function saldoAtual(){return r2((Number(dinheiro.saldo)||0)-saidasDesde().reduce((s,x)=>s+x.valor,0));}
+  function fimDoMes(){const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()+1,0));}
+  const noMes=(x)=>!!x.vencimento&&String(x.vencimento)<=fimDoMes();
   function chequeInfo(x){
     const ch=Number(dinheiro.chequeEspecial)||0,v=Number(x.valor)||0;
     if(!x.usaCheque||x.tipo==="negativada"||!(ch>0)||!(v>0))return null;
@@ -654,12 +656,12 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   function valorPlano(x){if(x.tipo==="negativada")return Number(x.acordo)||Number(x.valor)||0;const c=chequeInfo(x);return c?c.transferir:(Number(x.valor)||0);}
   function renderPlano(abertas,vencidas){
     const pend=abertas.concat(vencidas).filter(x=>valorPlano(x)>0);
-    const prio=pend.filter(x=>Number(x.prioridade)>0).sort((a,b)=>Number(a.prioridade)-Number(b.prioridade)||cmpVenc(a,b));
-    const resto=pend.filter(x=>!(Number(x.prioridade)>0));
+    const prio=pend.filter(x=>Number(x.prioridade)>0&&(situacao(x)==="atrasada"||noMes(x))).sort((a,b)=>Number(a.prioridade)-Number(b.prioridade)||cmpVenc(a,b));
+    const resto=pend.filter(x=>!prio.includes(x));
     const grupos=[
       ["Prioridades",prio],
       ["Atrasadas",resto.filter(x=>situacao(x)==="atrasada").sort(cmpVenc)],
-      ["Vencem nos próximos 30 dias",resto.filter(x=>situacao(x)==="aberta"&&x.vencimento&&diasAte(x.vencimento)<=30).sort(cmpVenc)],
+      ["Vencem este mês",resto.filter(x=>situacao(x)==="aberta"&&noMes(x)).sort(cmpVenc)],
       ["Sem data de vencimento",resto.filter(x=>situacao(x)==="aberta"&&!x.vencimento)]
     ];
     const ul=$("plano-lista");ul.replaceChildren();
@@ -691,7 +693,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         ul.appendChild(li);
       });
     });
-    if(!n){const li=el("li","empty");li.appendChild(el("strong",null,"Nada para pagar agora"));li.appendChild(document.createTextNode("Contas com valor e vencimento nos próximos 30 dias aparecem aqui, na ordem em que vale pagar."));ul.appendChild(li);}
+    if(!n){const li=el("li","empty");li.appendChild(el("strong",null,"Nada para pagar agora"));li.appendChild(document.createTextNode("Contas que vencem até o fim do mês aparecem aqui, na ordem em que vale pagar. Tudo deste mês já está pago."));ul.appendChild(li);}
     $("plano-sum").textContent=n?brl.format(total):"";
     $("plano-hint").textContent="Começando com "+brl.format(inicio)+" em conta. Primeiro as prioridades, depois o que sobrar.";
     const rod=$("plano-rodape");rod.replaceChildren();rod.hidden=!n;
@@ -877,7 +879,20 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     if(sit!=="paga"&&Number(x.parcelaTotal)>0&&r!==Number(x.valor))amt.appendChild(el("small",null,"total "+brl.format(r)));
     if(x.acordo&&sit!=="paga")amt.appendChild(el("small",null,"acordo: "+brl.format(Number(x.acordo))));
     right.appendChild(amt);
-    if(confirmando===x.id){
+    if(pagando===x.id){
+      const ci=chequeInfo(x),vp=Number(x.acordo)||Number(x.valor)||0,sd=forma(x)==="debito"?(ci?ci.transferir:vp):0;
+      const c=el("div","confirm");c.style.color="var(--ink)";
+      if(sd>0){
+        c.appendChild(el("span",null,"Descontar "+brl.format(sd)+" do saldo?"));
+        c.appendChild(btn("Sim, paguei agora","",()=>{pagando=null;pagar(x,true);}));
+        c.appendChild(btn("Não, já estava descontado","btn-ghost",()=>{pagando=null;pagar(x,false);}));
+      }else{
+        c.appendChild(el("span",null,"Registrar o pagamento?"));
+        c.appendChild(btn("Registrar","",()=>{pagando=null;pagar(x,false);}));
+      }
+      c.appendChild(btn("Cancelar","btn-ghost",()=>{pagando=null;render();}));
+      right.appendChild(c);
+    }else if(confirmando===x.id){
       const c=el("div","confirm");c.appendChild(el("span",null,"Excluir de vez?"));
       c.appendChild(btn("Excluir","btn-danger",()=>{confirmando=null;remover(x.id);}));
       c.appendChild(btn("Cancelar","btn-ghost",()=>{confirmando=null;render();}));
@@ -887,7 +902,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       if(sit==="paga")acts.appendChild(btn("Reabrir","btn-ghost",()=>salvar(x.id,{...limpo(x),status:"pendente",pagaEm:null},"Reaberta")));
       else{
         const temProx=Number(x.parcelaTotal)>0&&(Number(x.parcelaAtual)||1)<Number(x.parcelaTotal);
-        acts.appendChild(btn(x.recorrente?"Paguei este mês":temProx?"Pagar parcela":"Marcar paga","",()=>pagar(x)));
+        acts.appendChild(btn(x.recorrente?"Paguei este mês":temProx?"Pagar parcela":"Marcar paga","",()=>{pagando=x.id;confirmando=null;render();}));
       }
       const ultimo=(x.pagamentos||[])[(x.pagamentos||[]).length-1];
       if(sit!=="paga"&&ultimo&&(x.recorrente||Number(x.parcelaTotal)>0)&&String(ultimo.data).slice(0,7)===mesAtual())acts.appendChild(btn("Desfazer pagamento","btn-ghost",()=>desfazer(x)));
@@ -901,11 +916,11 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   function limpo(x){const {id,...rest}=x;return rest;}
 
   // ---------- ações ----------
-  function pagar(x){
+  function pagar(x,descontar){
     const hoje=hojeISO();
     const valorPago=Number(x.acordo)||Number(x.valor)||0;
     const ci=chequeInfo(x);
-    const saida=forma(x)==="debito"?(ci?ci.transferir:valorPago):0;
+    const saida=descontar&&forma(x)==="debito"?(ci?ci.transferir:valorPago):0;
     const pg=(x.pagamentos||[]).slice(-60).concat([{data:hoje,valor:valorPago,categoria:x.categoria||"Outros",pagamento:forma(x),saida,em:new Date().toISOString()}]);
     const pa=Number(x.parcelaAtual)||1,pt=Number(x.parcelaTotal)||0;
     if(x.recorrente){
