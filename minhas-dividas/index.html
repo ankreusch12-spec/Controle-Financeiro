@@ -268,7 +268,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <div class="result" id="m-result"><span class="lbl" id="m-sobra-lbl">Sobra depois das contas</span><span class="val" id="m-sobra">R$ 0,00</span><span class="sub" id="m-sobra-sub">saldo menos as contas a pagar já</span></div>
     </div>
     <form class="money-form" id="money-form" hidden novalidate>
-      <div class="field"><label for="m-in-saldo">Saldo em conta hoje · débito (R$)</label><input id="m-in-saldo" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label for="m-in-saldo">Saldo em conta agora · débito (R$)</label><input id="m-in-saldo" inputmode="decimal" placeholder="0,00"></div>
       <div class="field"><label for="m-in-limite">Limite livre no cartão · crédito (R$)</label><input id="m-in-limite" inputmode="decimal" placeholder="Opcional"></div>
       <div class="field"><label for="m-in-renda">Renda mensal (R$)</label><input id="m-in-renda" inputmode="decimal" placeholder="Opcional"></div>
       <div class="field"><label for="m-in-cheque">Cheque especial (R$)</label><input id="m-in-cheque" inputmode="decimal" placeholder="Opcional"></div>
@@ -610,13 +610,14 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   mostrar(location.hash.slice(1));
 
   function renderDinheiro(em30,vencidas){
-    const saldo=Number(dinheiro.saldo)||0,renda=Number(dinheiro.renda)||0;
+    const saldo=saldoAtual(),renda=Number(dinheiro.renda)||0;
     const atrasadasSimples=vencidas.filter(x=>x.tipo!=="negativada");
     const contasLista=em30.concat(atrasadasSimples);
     const contasJa=contasLista.reduce((s,x)=>s+valorPlano(x),0);
     const contasDeb=contasLista.filter(x=>forma(x)==="debito").reduce((s,x)=>s+valorPlano(x),0);
     $("m-saldo").textContent=brl.format(saldo);
-    $("m-saldo-sub").textContent=Number(dinheiro.chequeEspecial)>0?"cheque especial: "+brl.format(Number(dinheiro.chequeEspecial)):"conta, carteira e reservas";
+    const sds=saidasDesde(),totSd=sds.reduce((s,x)=>s+x.valor,0);
+    $("m-saldo-sub").textContent=(totSd>0?brl.format(Number(dinheiro.saldo)||0)+" informado − "+brl.format(totSd)+" pagos depois":"conta, carteira e reservas")+(Number(dinheiro.chequeEspecial)>0?" · cheque especial: "+brl.format(Number(dinheiro.chequeEspecial)):"");
     const lim=dinheiro.limite;
     $("m-limite").textContent=(lim!=null&&lim!=="")?brl.format(Number(lim)):"—";
     $("m-limite-sub").textContent=(lim!=null&&lim!=="")?"limite disponível no cartão":"informe em Atualizar valores";
@@ -637,6 +638,14 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   }
 
   // ---------- ordem de pagamento ----------
+  // saldo em conta = valor informado − saídas no débito registradas depois dele
+  function saidasDesde(){
+    const t=String(dinheiro.atualizadoEm||"");const lista=[];
+    dividas.forEach(x=>(x.pagamentos||[]).forEach(p=>{const sd=Number(p.saida)||0;if(sd>0&&p.em&&String(p.em)>t)lista.push({nome:x.nome,valor:sd});}));
+    gastos.forEach(g=>{if(g.pagamento!=="credito"&&String(g.criadoEm||"")>t)lista.push({nome:g.descricao,valor:Number(g.valor)||0});});
+    return lista;
+  }
+  function saldoAtual(){return r2((Number(dinheiro.saldo)||0)-saidasDesde().reduce((s,x)=>s+x.valor,0));}
   function chequeInfo(x){
     const ch=Number(dinheiro.chequeEspecial)||0,v=Number(x.valor)||0;
     if(!x.usaCheque||x.tipo==="negativada"||!(ch>0)||!(v>0))return null;
@@ -654,7 +663,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       ["Sem data de vencimento",resto.filter(x=>situacao(x)==="aberta"&&!x.vencimento)]
     ];
     const ul=$("plano-lista");ul.replaceChildren();
-    let saldo=Number(dinheiro.saldo)||0,n=0,cabem=0,total=0;
+    let saldo=saldoAtual(),n=0,cabem=0,total=0;
     const inicio=saldo;
     grupos.forEach(([titulo,itens])=>{
       if(!itens.length)return;
@@ -880,6 +889,8 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         const temProx=Number(x.parcelaTotal)>0&&(Number(x.parcelaAtual)||1)<Number(x.parcelaTotal);
         acts.appendChild(btn(x.recorrente?"Paguei este mês":temProx?"Pagar parcela":"Marcar paga","",()=>pagar(x)));
       }
+      const ultimo=(x.pagamentos||[])[(x.pagamentos||[]).length-1];
+      if(sit!=="paga"&&ultimo&&(x.recorrente||Number(x.parcelaTotal)>0)&&String(ultimo.data).slice(0,7)===mesAtual())acts.appendChild(btn("Desfazer pagamento","btn-ghost",()=>desfazer(x)));
       acts.appendChild(btn("Editar","btn-ghost",()=>abrirForm(x)));
       acts.appendChild(btn("Excluir","btn-ghost",()=>{confirmando=x.id;render();}));
       right.appendChild(acts);
@@ -893,7 +904,9 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   function pagar(x){
     const hoje=hojeISO();
     const valorPago=Number(x.acordo)||Number(x.valor)||0;
-    const pg=(x.pagamentos||[]).slice(-60).concat([{data:hoje,valor:valorPago,categoria:x.categoria||"Outros",pagamento:forma(x)}]);
+    const ci=chequeInfo(x);
+    const saida=forma(x)==="debito"?(ci?ci.transferir:valorPago):0;
+    const pg=(x.pagamentos||[]).slice(-60).concat([{data:hoje,valor:valorPago,categoria:x.categoria||"Outros",pagamento:forma(x),saida,em:new Date().toISOString()}]);
     const pa=Number(x.parcelaAtual)||1,pt=Number(x.parcelaTotal)||0;
     if(x.recorrente){
       const prox=addMes(x.vencimento);
@@ -904,6 +917,13 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     }else{
       salvar(x.id,{...limpo(x),status:"paga",pagaEm:hoje,pagamentos:pg},"Quitada");
     }
+  }
+  function subMes(s){const d=parseISO(s);const dia=d.getDate();const n=new Date(d.getFullYear(),d.getMonth()-1,1);const ult=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();n.setDate(Math.min(dia,ult));return iso(n);}
+  function desfazer(x){
+    const pg=(x.pagamentos||[]).slice(0,-1);
+    const d={...limpo(x),pagamentos:pg,vencimento:x.vencimento?subMes(x.vencimento):x.vencimento};
+    if(!x.recorrente&&Number(x.parcelaAtual)>1)d.parcelaAtual=Number(x.parcelaAtual)-1;
+    salvar(x.id,d,"Pagamento desfeito");
   }
   async function salvar(id,data,msg){data.atualizadaEm=new Date().toISOString();try{await store.setDoc("dividas",id,data);if(msg)toast(msg);}catch(e){toast("Não foi possível salvar. Tente de novo.");}}
   async function remover(id){try{await store.remove("dividas",id);toast("Excluído");}catch(e){toast("Não foi possível excluir. Tente de novo.");render();}}
@@ -1000,7 +1020,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   $("btn-dinheiro").onclick=()=>{
     mform.hidden=!mform.hidden;
     if(!mform.hidden){
-      $("m-in-saldo").value=dinheiro.saldo!=null?fmtValorInput(dinheiro.saldo):"";$("m-in-renda").value=dinheiro.renda?fmtValorInput(dinheiro.renda):"";
+      $("m-in-saldo").value=dinheiro.saldo!=null?fmtValorInput(saldoAtual()):"";$("m-in-renda").value=dinheiro.renda?fmtValorInput(dinheiro.renda):"";
       $("m-in-limite").value=dinheiro.limite!=null?fmtValorInput(dinheiro.limite):"";$("m-in-cheque").value=dinheiro.chequeEspecial?fmtValorInput(dinheiro.chequeEspecial):"";
       $("m-in-poup").value=dinheiro.poupancaPct||"";$("m-err").textContent="";$("m-in-saldo").focus();
     }
