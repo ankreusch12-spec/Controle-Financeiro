@@ -236,7 +236,22 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .panel.neg .panel-head{background:var(--wine-dark);color:#F6E9E3;border-bottom-color:var(--wine-dark)}
 .panel.neg .panel-head .hint{color:#E3C3BF}
 .single{padding-block:20px 8px}
-.money2{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.9fr)}
+.money2{grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.85fr) minmax(0,.95fr)}
+.money2 .cx .val{margin-bottom:4px}
+.money-form .full{grid-column:1/-1;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.meses{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.meses-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mes{padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-right:1px solid var(--line)}
+.mes:last-child{border-right:0}
+.mes-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mes-top h3{font-family:var(--f-display);font-size:18px;margin:0}
+.mes .pill.proj{background:var(--warn-soft);color:var(--warn-ink);font-weight:600}
+.mes .pill.atual{background:var(--olive-dark);color:#F2EADB;font-weight:600}
+.mes .sub{font-size:13px;color:var(--muted)}
+.mes .linkbtn{border:0;background:none;color:var(--wine);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:0 0 0 6px;text-decoration:underline}
+.mes .proj-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface-2);padding:8px;border-radius:8px}
+.mes .proj-form input{width:130px}
+@media (max-width:760px){.meses-grid{grid-template-columns:minmax(0,1fr)}.mes{border-right:0;border-bottom:1px solid var(--line)}.mes:last-child{border-bottom:0}}
 @media (max-width:980px){.money2{grid-template-columns:minmax(0,1fr)}.money2 > div{border-right:0;border-bottom:1px solid var(--line)}.money2 > div:last-child{border-bottom:0}}
 .calc{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .calc .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
@@ -312,6 +327,15 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         <span class="sub" id="m-limite-sub"></span>
       </div>
       <div><span class="lbl">Renda mensal</span><span class="val" id="m-renda">R$ 0,00</span><span class="sub" id="m-renda-sub">salário e outras entradas</span><div class="bar" id="m-bar" hidden><span id="m-bar-fill"></span></div></div>
+      <div class="cx">
+        <span class="lbl">Caixinha · poupança</span>
+        <span class="val" id="m-cx">—</span>
+        <div class="calc">
+          <div class="row"><span>Livre para resgatar</span><span id="m-cx-livre">—</span></div>
+          <div class="row"><span id="m-cx-tr-lbl">Trancado</span><span id="m-cx-tr">—</span></div>
+        </div>
+        <span class="sub" id="m-cx-sub"></span>
+      </div>
     </div>
     <form class="money-form" id="money-form" hidden novalidate>
       <div class="field"><label for="m-in-saldo">Saldo em conta agora · débito (R$)</label><input id="m-in-saldo" inputmode="decimal" placeholder="0,00"></div>
@@ -319,6 +343,10 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <div class="field"><label for="m-in-renda">Renda mensal (R$)</label><input id="m-in-renda" inputmode="decimal" placeholder="Opcional"></div>
       <div class="field"><label for="m-in-cheque">Cheque especial (R$)</label><input id="m-in-cheque" inputmode="decimal" placeholder="Opcional"></div>
       <div class="field"><label for="m-in-poup">Guardar na poupança (% da renda)</label><input id="m-in-poup" type="number" min="0" max="100" step="1" placeholder="Ex.: 5"></div>
+      <div class="full">Caixinha / poupança</div>
+      <div class="field"><label for="m-in-cxl">Livre para resgatar (R$)</label><input id="m-in-cxl" inputmode="decimal" placeholder="Opcional"></div>
+      <div class="field"><label for="m-in-cxt">Trancado (R$)</label><input id="m-in-cxt" inputmode="decimal" placeholder="Opcional"></div>
+      <div class="field"><label for="m-in-cxa">Trancado até</label><input id="m-in-cxa" type="month"></div>
       <div class="acts"><button class="btn btn-ghost" type="button" id="m-cancelar">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
       <div class="err" id="m-err" role="alert"></div>
     </form>
@@ -328,6 +356,11 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     <div class="tile"><span class="lbl" id="t-aberto-lbl">A pagar este mês</span><span class="val" id="t-aberto">R$ 0,00</span><span class="split" id="t-aberto-split"></span><span class="sub" id="t-aberto-sub">0 contas</span></div>
     <div class="tile alert"><span class="lbl">Vencidas</span><span class="val" id="t-venc">R$ 0,00</span><span class="sub" id="t-venc-sub">nada vencido</span></div>
     <div class="tile"><span class="lbl" id="t-pago-lbl">Pago este mês</span><span class="val" id="t-pago">R$ 0,00</span><span class="split" id="t-pago-split"></span><span class="sub" id="t-pago-sub">0 pagamentos</span></div>
+  </section>
+
+  <section class="meses" aria-labelledby="h-meses">
+    <div class="money-head"><div><h2 id="h-meses">Mês a mês</h2><div class="hint">Este mês e o próximo. As contas se repetem; a renda do próximo mês é uma projeção que você pode ajustar.</div></div></div>
+    <div class="meses-grid" id="meses-grid"></div>
   </section>
 
   <div class="notice" id="aviso-orcamento" hidden><span id="aviso-orcamento-txt"></span></div>
@@ -676,8 +709,74 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       $("m-renda-sub").textContent=pct+"% da renda vai para as contas de "+nomeMes;
       $("m-bar").hidden=false;$("m-bar").classList.toggle("over",pct>100);$("m-bar-fill").style.width=Math.min(pct,100)+"%";
     }else{$("m-renda-sub").textContent="salário e outras entradas";$("m-bar").hidden=true;}
+    const cxl=Number(dinheiro.caixinhaLivre)||0,cxt=Number(dinheiro.caixinhaTrancada)||0;
+    const temCx=dinheiro.caixinhaLivre!=null||dinheiro.caixinhaTrancada!=null;
+    $("m-cx").textContent=temCx?brl.format(cxl+cxt):"—";
+    $("m-cx-livre").textContent=temCx?brl.format(cxl):"—";
+    $("m-cx-tr").textContent=temCx?brl.format(cxt):"—";
+    $("m-cx-tr-lbl").textContent=dinheiro.caixinhaAte?"Trancado até "+mesNome(dinheiro.caixinhaAte,true):"Trancado";
+    $("m-cx-sub").textContent=temCx?"Fora do saldo da conta.":"Informe em Atualizar valores.";
+    renderMeses();
     $("m-atualizado").textContent=dinheiro.atualizadoEm?"Valores informados em "+br(dinheiro.atualizadoEm)+". Pagamentos marcados depois disso já foram descontados.":"Informe quanto você tem hoje no banco e no cartão";
   }
+
+  // ---------- mês a mês ----------
+  function ymDe(off){const d=new Date();const m=new Date(d.getFullYear(),d.getMonth()+off,1);return m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");}
+  function mesNome(ym,curto){const [y,m]=String(ym).split("-").map(Number);const d=new Date(y,m-1,1);return curto?d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")+"/"+y:d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});}
+  function valorPago(x,p){const v=Number(p.valor)||0;if(!x.usaCheque)return v;const ch=Number(dinheiro.chequeEspecial)||0;return r2(v-Math.min(ch,v));}
+  // contas de um mês: no mês atual = pagas no mês + pendentes até o fim do mês; no próximo = as que se repetem + as que vencem nele
+  function contasDoMes(ym,atual){
+    let deb=0,cred=0,n=0,pago=0;
+    const add=(f,v)=>{if(f==="credito")cred+=v;else deb+=v;n++;};
+    dividas.forEach(x=>{
+      if(x.tipo==="negativada")return;
+      if(atual){
+        (x.pagamentos||[]).forEach(p=>{if(String(p.data).slice(0,7)===ym){const v=valorPago(x,p);pago+=v;add(p.pagamento||forma(x),v);}});
+        if(x.status!=="paga"&&x.vencimento&&String(x.vencimento).slice(0,7)<=ym)add(forma(x),valorPlano(x));
+      }else{
+        if(x.status==="paga"||!x.vencimento)return;
+        const vm=String(x.vencimento).slice(0,7);
+        const continua=x.recorrente||(Number(x.parcelaTotal)>0&&Number(x.parcelaAtual)<Number(x.parcelaTotal));
+        if(vm===ym||(vm<ym&&continua))add(forma(x),valorPlano(x));
+      }
+    });
+    return {deb:r2(deb),cred:r2(cred),n,pago:r2(pago)};
+  }
+  let editProj=null;
+  function renderMeses(){
+    const g=$("meses-grid");g.replaceChildren();
+    [0,1].forEach(off=>{
+      const ym=ymDe(off),atual=off===0;
+      const c=contasDoMes(ym,atual);
+      const proj=(dinheiro.rendaProj||{})[ym];
+      const renda=atual?(Number(dinheiro.renda)||0):(proj!=null?Number(proj):(Number(dinheiro.renda)||0));
+      const card=el("div","mes");
+      const top=el("div","mes-top");top.appendChild(el("h3",null,mesNome(ym).replace(/^./,c=>c.toUpperCase())));
+      top.appendChild(atual?pill("Mês atual","atual"):pill("Projeção","proj"));card.appendChild(top);
+      const calc=el("div","calc");
+      const row=(cls,a,b)=>{const r=el("div","row"+(cls?" "+cls:""));const sa=el("span");if(a instanceof Node)sa.appendChild(a);else sa.textContent=a;r.appendChild(sa);r.appendChild(el("span",null,b));calc.appendChild(r);return r;};
+      const lblR=el("span",null,atual?"Renda":"Renda prevista");
+      if(!atual){const lb=el("button","linkbtn","ajustar");lb.type="button";lb.onclick=()=>{editProj=editProj===ym?null:ym;renderMeses();};lblR.appendChild(lb);}
+      row("",lblR,renda?brl.format(renda):"—");
+      row("menos","− Contas no débito",brl.format(c.deb));
+      row("menos","− Contas no crédito",brl.format(c.cred));
+      const res=r2(renda-c.deb-c.cred);
+      row("total"+(res<0?" neg":""),"Resultado do mês",brl.format(res));
+      card.appendChild(calc);
+      if(!atual&&editProj===ym){
+        const f=el("form","proj-form");const inp=el("input");inp.inputMode="decimal";inp.placeholder="0,00";inp.value=fmtValorInput(renda);inp.setAttribute("aria-label","Renda prevista em "+mesNome(ym));
+        const ok=el("button","btn btn-sm btn-primary","Salvar");ok.type="submit";
+        const vol=btn("Usar renda atual","btn-ghost",async()=>{const rp={...(dinheiro.rendaProj||{})};delete rp[ym];editProj=null;await salvarResumo({rendaProj:rp},"Projeção removida");});
+        f.append(inp,ok,vol);
+        f.addEventListener("submit",async(ev)=>{ev.preventDefault();const v=parseValor(inp.value.trim());if(!(v>=0)){toast("Informe a renda em reais, por exemplo 3.300,00.");return;}editProj=null;await salvarResumo({rendaProj:{...(dinheiro.rendaProj||{}),[ym]:r2(v)}},"Projeção salva");});
+        card.appendChild(f);setTimeout(()=>inp.focus(),0);
+      }
+      const subTxt=c.n+(c.n===1?" conta":" contas")+(atual&&c.pago>0?" · "+brl.format(c.pago)+" já pagos":"")+(!atual?(proj!=null?" · renda ajustada por você":" · renda igual à atual"):"");
+      card.appendChild(el("span","sub",subTxt));
+      g.appendChild(card);
+    });
+  }
+  async function salvarResumo(extra,msg){const {id,...base}=dinheiro;try{await store.setDoc("financas","resumo",{...base,...extra});toast(msg);}catch(e){toast("Não foi possível salvar. Tente de novo.");}}
 
   function renderPagos(mes){
     const ul=$("lista-pagos");ul.replaceChildren();
@@ -1114,7 +1213,8 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     if(!mform.hidden){
       $("m-in-saldo").value=dinheiro.saldo!=null?fmtValorInput(saldoAtual()):"";$("m-in-renda").value=dinheiro.renda?fmtValorInput(dinheiro.renda):"";
       $("m-in-limite").value=dinheiro.limite!=null?fmtValorInput(limiteAtual()):"";$("m-in-cheque").value=dinheiro.chequeEspecial?fmtValorInput(dinheiro.chequeEspecial):"";
-      $("m-in-poup").value=dinheiro.poupancaPct||"";$("m-err").textContent="";$("m-in-saldo").focus();
+      $("m-in-poup").value=dinheiro.poupancaPct||"";
+      $("m-in-cxl").value=dinheiro.caixinhaLivre!=null?fmtValorInput(dinheiro.caixinhaLivre):"";$("m-in-cxt").value=dinheiro.caixinhaTrancada!=null?fmtValorInput(dinheiro.caixinhaTrancada):"";$("m-in-cxa").value=dinheiro.caixinhaAte||"";$("m-err").textContent="";$("m-in-saldo").focus();
     }
   };
   $("m-cancelar").onclick=()=>{mform.hidden=true;};
@@ -1128,7 +1228,10 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     if(l!==null&&!(l>=0)){$("m-err").textContent="O limite precisa ser um valor em reais, por exemplo 2.000,00.";return;}
     if(c!==null&&!(c>=0)){$("m-err").textContent="O cheque especial precisa ser um valor em reais, por exemplo 1.300,00.";return;}
     if(p!==null&&!(p>=0&&p<=100)){$("m-err").textContent="A porcentagem da poupança vai de 0 a 100.";return;}
-    const d={saldo:r2(s),renda:r===null?null:r2(r),limite:l===null?null:r2(l),chequeEspecial:c===null?null:r2(c),poupancaPct:p,atualizadoEm:new Date().toISOString()};
+    const cl=num("m-in-cxl"),ct=num("m-in-cxt"),ca=$("m-in-cxa").value||null;
+    if((cl!==null&&!(cl>=0))||(ct!==null&&!(ct>=0))){$("m-err").textContent="Os valores da caixinha precisam ser em reais, por exemplo 1.128,55.";return;}
+    const {id:_i,...base}=dinheiro;
+    const d={...base,caixinhaLivre:cl===null?null:r2(cl),caixinhaTrancada:ct===null?null:r2(ct),caixinhaAte:ca,saldo:r2(s),renda:r===null?null:r2(r),limite:l===null?null:r2(l),chequeEspecial:c===null?null:r2(c),poupancaPct:p,atualizadoEm:new Date().toISOString()};
     mform.hidden=true;
     try{await store.setDoc("financas","resumo",d);toast("Valores atualizados");}catch(e){toast("Não foi possível salvar. Tente de novo.");}
   });
