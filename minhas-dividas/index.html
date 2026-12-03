@@ -236,6 +236,16 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .panel.neg .panel-head{background:var(--wine-dark);color:#F6E9E3;border-bottom-color:var(--wine-dark)}
 .panel.neg .panel-head .hint{color:#E3C3BF}
 .single{padding-block:20px 8px}
+.money2{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.9fr)}
+@media (max-width:980px){.money2{grid-template-columns:minmax(0,1fr)}.money2 > div{border-right:0;border-bottom:1px solid var(--line)}.money2 > div:last-child{border-bottom:0}}
+.calc{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.calc .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.calc .row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc .row.menos span:last-child{color:var(--danger)}
+.calc .row.total{border-top:1px solid var(--line);padding-top:8px;font-weight:600;font-size:16px}
+.calc .row.total.neg span:last-child{color:var(--danger)}
+.tot3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:820px){.tot3{grid-template-columns:minmax(0,1fr)}}
 .pill.prio{background:var(--olive-dark);color:#F2EADB;font-weight:600}
 .plan{margin-top:18px}
 .plan-list{list-style:none;margin:0;padding:0;counter-reset:passo}
@@ -284,12 +294,26 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <div><h2 id="h-money">Meu dinheiro</h2><div class="hint" id="m-atualizado">Informe quanto você tem hoje para ver o que sobra depois das contas</div></div>
       <button class="btn btn-sm btn-ghost" id="btn-dinheiro" type="button">Atualizar valores</button>
     </div>
-    <div class="money-grid">
-      <div><span class="lbl">Débito · em conta</span><span class="val" id="m-saldo">R$ 0,00</span><span class="sub" id="m-saldo-sub">conta, carteira e reservas</span></div>
-      <div><span class="lbl">Crédito · limite livre</span><span class="val" id="m-limite">—</span><span class="sub" id="m-limite-sub">limite disponível no cartão</span></div>
+    <div class="money-grid money2">
+      <div>
+        <span class="lbl">Débito · conta</span>
+        <div class="calc">
+          <div class="row"><span>Saldo agora</span><span id="m-saldo">R$ 0,00</span></div>
+          <div class="row menos"><span id="m-deb-lbl">Contas no débito este mês</span><span id="m-deb-contas">R$ 0,00</span></div>
+          <div class="row total" id="m-deb-row"><span>Fica na conta</span><span id="m-deb-fica">R$ 0,00</span></div>
+        </div>
+        <span class="sub" id="m-saldo-sub"></span>
+      </div>
+      <div>
+        <span class="lbl">Crédito · cartão</span>
+        <div class="calc">
+          <div class="row"><span>Limite livre agora</span><span id="m-limite">—</span></div>
+          <div class="row menos"><span id="m-cred-lbl">Contas no crédito este mês</span><span id="m-cred-contas">R$ 0,00</span></div>
+          <div class="row total" id="m-cred-row"><span>Limite que fica</span><span id="m-cred-fica">—</span></div>
+        </div>
+        <span class="sub" id="m-limite-sub"></span>
+      </div>
       <div><span class="lbl">Renda mensal</span><span class="val" id="m-renda">R$ 0,00</span><span class="sub" id="m-renda-sub">salário e outras entradas</span><div class="bar" id="m-bar" hidden><span id="m-bar-fill"></span></div></div>
-      <div><span class="lbl">Contas a pagar já</span><span class="val" id="m-contas">R$ 0,00</span><span class="split" id="m-contas-split"></span><span class="sub">até o fim do mês e atrasadas</span></div>
-      <div class="result" id="m-result"><span class="lbl" id="m-sobra-lbl">Sobra depois das contas</span><span class="val" id="m-sobra">R$ 0,00</span><span class="sub" id="m-sobra-sub">saldo menos as contas a pagar já</span></div>
     </div>
     <form class="money-form" id="money-form" hidden novalidate>
       <div class="field"><label for="m-in-saldo">Saldo em conta agora · débito (R$)</label><input id="m-in-saldo" inputmode="decimal" placeholder="0,00"></div>
@@ -302,11 +326,10 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     </form>
   </section>
 
-  <section class="totals" aria-label="Resumo">
-    <div class="tile"><span class="lbl">Total a pagar este mês</span><span class="val" id="t-aberto">R$ 0,00</span><span class="split" id="t-aberto-split"></span><span class="sub" id="t-aberto-sub">0 dívidas</span></div>
-    <div class="tile"><span class="lbl">Vence este mês</span><span class="val" id="t-30">R$ 0,00</span><span class="sub" id="t-30-sub">nenhum vencimento</span></div>
-    <div class="tile alert"><span class="lbl">Atrasadas</span><span class="val" id="t-venc">R$ 0,00</span><span class="sub" id="t-venc-sub">nada em atraso</span></div>
-    <div class="tile"><span class="lbl">Pago este mês</span><span class="val" id="t-pago">R$ 0,00</span><span class="sub" id="t-pago-sub">0 pagamentos</span></div>
+  <section class="totals tot3" aria-label="Resumo">
+    <div class="tile"><span class="lbl" id="t-aberto-lbl">A pagar este mês</span><span class="val" id="t-aberto">R$ 0,00</span><span class="split" id="t-aberto-split"></span><span class="sub" id="t-aberto-sub">0 contas</span></div>
+    <div class="tile alert"><span class="lbl">Vencidas</span><span class="val" id="t-venc">R$ 0,00</span><span class="sub" id="t-venc-sub">nada vencido</span></div>
+    <div class="tile"><span class="lbl" id="t-pago-lbl">Pago este mês</span><span class="val" id="t-pago">R$ 0,00</span><span class="split" id="t-pago-split"></span><span class="sub" id="t-pago-sub">0 pagamentos</span></div>
   </section>
 
   <div class="notice" id="aviso-orcamento" hidden><span id="aviso-orcamento-txt"></span></div>
@@ -319,19 +342,10 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     <span>Não consegui conectar ao armazenamento da sua conta. Os dados ficam salvos só neste navegador por enquanto.</span>
   </div>
 
-  <section class="panel plan" aria-labelledby="h-plano">
-    <div class="panel-head">
-      <div><h2 id="h-plano">Ordem de pagamento</h2><div class="hint" id="plano-hint">Primeiro as prioridades, depois o que sobrar</div></div>
-      <span class="sum" id="plano-sum"></span>
-    </div>
-    <ul class="plan-list" id="plano-lista"></ul>
-    <div class="plan-sum" id="plano-rodape"></div>
-  </section>
-
   <div class="cols">
     <section class="panel" aria-labelledby="h-proximos">
       <div class="panel-head">
-        <div><h2 id="h-proximos">Próximos vencimentos</h2><div class="hint">Em dia, por data de vencimento</div></div>
+        <div><h2 id="h-proximos">Próximos vencimentos</h2><div class="hint" id="proximos-hint">Contas deste mês que ainda vão vencer</div></div>
         <span class="sum" id="sum-proximos">R$ 0,00</span>
       </div>
       <div class="filters" id="filtros" role="group" aria-label="Filtrar"></div>
@@ -340,17 +354,20 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
     <section class="panel overdue" aria-labelledby="h-vencidas">
       <div class="panel-head">
-        <div><h2 id="h-vencidas">Atrasadas</h2><div class="hint">Contas que você paga e passaram do vencimento</div></div>
+        <div><h2 id="h-vencidas">Vencidas</h2><div class="hint">Contas que você paga e passaram do vencimento</div></div>
         <span class="sum" id="sum-vencidas">R$ 0,00</span>
       </div>
       <ul class="list" id="lista-vencidas"></ul>
     </section>
   </div>
 
-  <details class="paid" id="sec-pagas">
-    <summary id="pagas-titulo">Quitadas (0)</summary>
-    <section class="panel"><ul class="list" id="lista-pagas"></ul></section>
-  </details>
+  <section class="panel" aria-labelledby="h-pagos" style="margin-bottom:24px">
+    <div class="panel-head">
+      <div><h2 id="h-pagos">Contas pagas</h2><div class="hint" id="pagos-hint">Pagas este mês</div></div>
+      <span class="sum" id="sum-pagos">R$ 0,00</span>
+    </div>
+    <ul class="list" id="lista-pagos"></ul>
+  </section>
  </div>
 
  <div data-view="negativadas" hidden>
@@ -560,36 +577,38 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     const doMesT=abertas.filter(noMes).concat(vencidas);
     const totMes=doMesT.reduce((s,x)=>s+valorPlano(x),0);
     $("t-aberto").textContent=brl.format(totMes);
-    $("t-aberto-sub").textContent=plural(doMesT.length,"conta","contas")+" deste mês e atrasadas";
+    $("t-aberto-sub").textContent=plural(doMesT.length,"conta","contas")+" (a vencer e vencidas)";
     splitEl($("t-aberto-split"),doMesT.filter(x=>forma(x)==="debito").reduce((s,x)=>s+valorPlano(x),0),doMesT.filter(x=>forma(x)==="credito").reduce((s,x)=>s+valorPlano(x),0));
 
     const em30=abertas.filter(noMes);
-    $("t-30").textContent=brl.format(em30.reduce((s,x)=>s+(Number(x.valor)||0),0));
-    $("t-30-sub").textContent=em30.length?plural(em30.length,"vencimento","vencimentos"):"nenhum vencimento";
 
     const totVenc=vencidas.reduce((s,x)=>s+restante(x),0);
     $("t-venc").textContent=brl.format(totVenc);
-    $("t-venc-sub").textContent=vencidas.length?plural(vencidas.length,"conta atrasada","contas atrasadas"):"nada em atraso";
+    $("t-venc-sub").textContent=vencidas.length?plural(vencidas.length,"conta vencida","contas vencidas"):"nada vencido";
 
     const mes=mesAtual();
     const pagMes=todosPagamentos().filter(p=>String(p.data).slice(0,7)===mes);
     $("t-pago").textContent=brl.format(pagMes.reduce((s,p)=>s+p.valor,0));
     $("t-pago-sub").textContent=plural(pagMes.length,"pagamento","pagamentos");
+    splitEl($("t-pago-split"),pagMes.filter(p=>p.pagamento!=="credito").reduce((s,p)=>s+p.valor,0),pagMes.filter(p=>p.pagamento==="credito").reduce((s,p)=>s+p.valor,0));
+    const nomeMes=new Date().toLocaleDateString("pt-BR",{month:"long"});
+    $("t-aberto-lbl").textContent="A pagar em "+nomeMes;$("t-pago-lbl").textContent="Pago em "+nomeMes;
+    $("proximos-hint").textContent="Contas de "+nomeMes+" que ainda vão vencer";$("pagos-hint").textContent="Pagas em "+nomeMes;
 
     // filtros
-    const cats=["Todas","Débito","Crédito",...new Set(abertas.map(x=>x.categoria||"Outros"))];
+    const doMesLista=em30.slice().sort((a,b)=>(Number(a.prioridade)||99)-(Number(b.prioridade)||99)||cmpVenc(a,b));
+    const cats=["Todas","Débito","Crédito",...new Set(doMesLista.map(x=>x.categoria||"Outros"))];
     if(!cats.includes(filtro))filtro="Todas";
     const fbox=$("filtros");fbox.replaceChildren();
     cats.forEach(c=>{const b=el("button","chip-btn",c);b.type="button";b.setAttribute("aria-pressed",String(c===filtro));b.onclick=()=>{filtro=c;render();};fbox.appendChild(b);});
-    fbox.hidden=!abertas.length;
-    const absF=filtro==="Todas"?abertas:filtro==="Débito"?abertas.filter(x=>forma(x)==="debito"):filtro==="Crédito"?abertas.filter(x=>forma(x)==="credito"):abertas.filter(x=>(x.categoria||"Outros")===filtro);
+    fbox.hidden=!doMesLista.length;
+    const absF=filtro==="Todas"?doMesLista:filtro==="Débito"?doMesLista.filter(x=>forma(x)==="debito"):filtro==="Crédito"?doMesLista.filter(x=>forma(x)==="credito"):doMesLista.filter(x=>(x.categoria||"Outros")===filtro);
 
-    $("sum-proximos").textContent=brl.format(absF.reduce((s,x)=>s+(Number(x.valor)||0),0));
+    $("sum-proximos").textContent=brl.format(absF.reduce((s,x)=>s+valorPlano(x),0));
     $("sum-vencidas").textContent=brl.format(totVenc);
-    lista($("lista-proximos"),absF,{titulo:"Nenhuma conta a vencer",texto:"Use “+ Nova conta” para cadastrar uma conta, o valor e a data de vencimento."});
-    lista($("lista-vencidas"),vencidas,{titulo:"Nada atrasado",texto:"Contas que passarem do vencimento aparecem aqui sozinhas. Dívidas do Serasa ficam na aba Negativadas."});
-    lista($("lista-pagas"),pagas,{titulo:"Nenhuma conta quitada ainda",texto:"Quando marcar uma conta como paga, ela vem para cá."});
-    $("pagas-titulo").textContent="Quitadas ("+pagas.length+")";
+    lista($("lista-proximos"),absF,{titulo:"Nenhuma conta a vencer este mês",texto:"Contas fixas do mês que vem aparecem aqui quando o mês virar. Use “+ Nova conta” para cadastrar outra."});
+    lista($("lista-vencidas"),vencidas,{titulo:"Nada vencido",texto:"Contas que passarem do vencimento aparecem aqui sozinhas. Dívidas do Serasa ficam na aba Negativadas."});
+    renderPagos(mes);
 
     $("aviso-exemplo").hidden=!dividas.some(x=>x.exemplo);
     const inc=pendentes.filter(incompleta);
@@ -597,7 +616,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     $("aviso-completar-txt").textContent=inc.length?(plural(inc.length,"conta está","contas estão")+" sem valor ou sem data: "+inc.map(x=>x.nome).join(", ")+". Toque em Editar para completar."):"";
 
     renderDinheiro(em30,vencidas);
-    renderPlano(abertas,vencidas);
     renderNegativadas(negativadas,negPagas);
     renderOrcamento();
     renderHistorico(totAberto+negativadas.reduce((s,x)=>s+restante(x),0));
@@ -637,31 +655,55 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
   function renderDinheiro(em30,vencidas){
     const saldo=saldoAtual(),renda=Number(dinheiro.renda)||0;
-    const atrasadasSimples=vencidas.filter(x=>x.tipo!=="negativada");
-    const contasLista=em30.concat(atrasadasSimples);
-    const contasJa=contasLista.reduce((s,x)=>s+valorPlano(x),0);
+    const contasLista=em30.concat(vencidas.filter(x=>x.tipo!=="negativada"));
     const contasDeb=contasLista.filter(x=>forma(x)==="debito").reduce((s,x)=>s+valorPlano(x),0);
+    const contasCred=contasLista.filter(x=>forma(x)==="credito").reduce((s,x)=>s+valorPlano(x),0);
+    const nomeMes=new Date().toLocaleDateString("pt-BR",{month:"long"});
     $("m-saldo").textContent=brl.format(saldo);
+    $("m-deb-lbl").textContent="− Contas no débito em "+nomeMes;
+    $("m-deb-contas").textContent=brl.format(contasDeb);
+    const fica=saldo-contasDeb;$("m-deb-fica").textContent=brl.format(fica);$("m-deb-row").classList.toggle("neg",fica<0);
     const sds=saidasDesde(),totSd=sds.reduce((s,x)=>s+x.valor,0);
-    $("m-saldo-sub").textContent=(totSd>0?brl.format(Number(dinheiro.saldo)||0)+" informado − "+brl.format(totSd)+" pagos depois":"conta, carteira e reservas")+(Number(dinheiro.chequeEspecial)>0?" · cheque especial: "+brl.format(Number(dinheiro.chequeEspecial)):"");
-    const lim=dinheiro.limite;
-    $("m-limite").textContent=(lim!=null&&lim!=="")?brl.format(Number(lim)):"—";
-    $("m-limite-sub").textContent=(lim!=null&&lim!=="")?"limite disponível no cartão":"informe em Atualizar valores";
+    $("m-saldo-sub").textContent=(totSd>0?"Saldo: "+brl.format(Number(dinheiro.saldo)||0)+" informado − "+brl.format(totSd)+" pagos depois. ":"")+(Number(dinheiro.chequeEspecial)>0?"Cheque especial: "+brl.format(Number(dinheiro.chequeEspecial))+".":"");
+    const temLim=dinheiro.limite!=null&&dinheiro.limite!=="";
+    const lim=limiteAtual();
+    $("m-limite").textContent=temLim?brl.format(lim):"—";
+    $("m-cred-lbl").textContent="− Contas no crédito em "+nomeMes;
+    $("m-cred-contas").textContent=brl.format(contasCred);
+    const ficaL=lim-contasCred;$("m-cred-fica").textContent=temLim?brl.format(ficaL):"—";$("m-cred-row").classList.toggle("neg",temLim&&ficaL<0);
+    $("m-limite-sub").textContent=temLim?"":"Informe o limite livre em Atualizar valores.";
     $("m-renda").textContent=renda?brl.format(renda):"—";
-    $("m-contas").textContent=brl.format(contasJa);
-    splitEl($("m-contas-split"),contasDeb,contasJa-contasDeb);
-    const sobra=saldo-contasJa;
-    $("m-result").classList.toggle("neg",sobra<0);
-    $("m-sobra-lbl").textContent=sobra<0?"Falta para pagar as contas":"Sobra depois das contas";
-    $("m-sobra").textContent=brl.format(Math.abs(sobra));
-    $("m-sobra-sub").textContent=sobra<0?"seu saldo não cobre as contas a pagar já":(dividas.some(x=>situacao(x)==="negativada")?"sem contar as negativadas":"saldo menos as contas a pagar já");
     if(renda>0){
-      const pct=Math.round(contasJa/renda*100);
-      $("m-renda-sub").textContent=pct+"% da renda vai para as contas de agora";
+      const pct=Math.round((contasDeb+contasCred)/renda*100);
+      $("m-renda-sub").textContent=pct+"% da renda vai para as contas de "+nomeMes;
       $("m-bar").hidden=false;$("m-bar").classList.toggle("over",pct>100);$("m-bar-fill").style.width=Math.min(pct,100)+"%";
     }else{$("m-renda-sub").textContent="salário e outras entradas";$("m-bar").hidden=true;}
-    $("m-atualizado").textContent=dinheiro.atualizadoEm?"Valores atualizados em "+br(dinheiro.atualizadoEm):"Informe quanto você tem hoje para ver o que sobra depois das contas";
+    $("m-atualizado").textContent=dinheiro.atualizadoEm?"Valores informados em "+br(dinheiro.atualizadoEm)+". Pagamentos marcados depois disso já foram descontados.":"Informe quanto você tem hoje no banco e no cartão";
   }
+
+  function renderPagos(mes){
+    const ul=$("lista-pagos");ul.replaceChildren();
+    const rows=[];
+    dividas.forEach(x=>{(x.pagamentos||[]).forEach((p,i,arr)=>{if(String(p.data).slice(0,7)===mes)rows.push({x,p,ultimo:i===arr.length-1});});});
+    rows.sort((a,b)=>String(b.p.data).localeCompare(String(a.p.data)));
+    $("sum-pagos").textContent=brl.format(rows.reduce((s,r)=>s+(Number(r.p.valor)||0),0));
+    if(!rows.length){const li=el("li","empty");li.appendChild(el("strong",null,"Nenhuma conta paga este mês"));li.appendChild(document.createTextNode("Quando você marcar “Paguei” numa conta, ela aparece aqui."));ul.appendChild(li);return;}
+    const h=el("li","item thead");h.setAttribute("aria-hidden","true");h.appendChild(el("span"));
+    [["c-conta","Conta"],["c-venc","Pago em"],["c-forma","Forma"],["c-valor","Valor"],["c-acts","Ações"]].forEach(([c,t])=>h.appendChild(el("span",c,t)));ul.appendChild(h);
+    rows.forEach(({x,p,ultimo})=>{
+      const li=el("li","item s-paid");li.appendChild(el("span","stripe"));
+      const cc=el("div","c-conta");cc.appendChild(el("div","name",x.nome||"Sem descrição"));cc.appendChild(el("div","note",[x.credor,x.categoria||"Outros"].filter(Boolean).join(" · ")));
+      if(Number(p.saida)>0&&Number(p.saida)!==Number(p.valor))cc.appendChild(el("div","note","Saiu da conta: "+brl.format(Number(p.saida))));
+      li.appendChild(cc);
+      const cv=el("div","c-venc");cv.appendChild(el("span",null,br(p.data)));li.appendChild(cv);
+      const cf=el("div","c-forma");cf.appendChild(p.pagamento==="credito"?pill("Crédito","cred"):pill("Débito","deb"));li.appendChild(cf);
+      li.appendChild(el("div","c-valor",brl.format(Number(p.valor)||0)));
+      const ca=el("div","c-acts");
+      if(ultimo)ca.appendChild(btn("Desfazer","btn-ghost",()=>{if(x.status==="paga")salvar(x.id,{...limpo(x),status:"pendente",pagaEm:null,pagamentos:(x.pagamentos||[]).slice(0,-1)},"Pagamento desfeito");else desfazer(x);}));
+      li.appendChild(ca);ul.appendChild(li);
+    });
+  }
+
 
   // ---------- ordem de pagamento ----------
   // saldo em conta = valor informado − saídas no débito registradas depois dele
@@ -670,6 +712,12 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     dividas.forEach(x=>(x.pagamentos||[]).forEach(p=>{const sd=Number(p.saida)||0;if(sd>0&&p.em&&String(p.em)>t)lista.push({nome:x.nome,valor:sd});}));
     gastos.forEach(g=>{if(g.pagamento!=="credito"&&String(g.criadoEm||"")>t)lista.push({nome:g.descricao,valor:Number(g.valor)||0});});
     return lista;
+  }
+  function limiteAtual(){
+    const t=String(dinheiro.atualizadoEm||"");let tot=0;
+    dividas.forEach(x=>(x.pagamentos||[]).forEach(p=>{const sc=Number(p.saidaCredito)||0;if(sc>0&&p.em&&String(p.em)>t)tot+=sc;}));
+    gastos.forEach(g=>{if(g.pagamento==="credito"&&String(g.criadoEm||"")>t)tot+=Number(g.valor)||0;});
+    return r2((Number(dinheiro.limite)||0)-tot);
   }
   function saldoAtual(){return r2((Number(dinheiro.saldo)||0)-saidasDesde().reduce((s,x)=>s+x.valor,0));}
   function fimDoMes(){const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()+1,0));}
@@ -914,10 +962,10 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     // ações
     const ca=el("div","c-acts");
     if(pagando===x.id){
-      const ci=chequeInfo(x),vp=Number(x.acordo)||Number(x.valor)||0,sd=forma(x)==="debito"?(ci?ci.transferir:vp):0;
+      const ci=chequeInfo(x),vp=Number(x.acordo)||Number(x.valor)||0,sd=forma(x)==="debito"?(ci?ci.transferir:vp):vp;
       const c=el("div","confirm");c.style.color="var(--ink)";
       if(sd>0){
-        c.appendChild(el("span",null,"Descontar "+brl.format(sd)+" do saldo?"));
+        c.appendChild(el("span",null,"Descontar "+brl.format(sd)+(forma(x)==="credito"?" do limite do cartão?":" do saldo?")));
         c.appendChild(btn("Sim, paguei agora","",()=>{pagando=null;pagar(x,true);}));
         c.appendChild(btn("Não, já estava descontado","btn-ghost",()=>{pagando=null;pagar(x,false);}));
       }else{
@@ -937,8 +985,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         const temProx=Number(x.parcelaTotal)>0&&(Number(x.parcelaAtual)||1)<Number(x.parcelaTotal);
         ca.appendChild(btn(x.recorrente?"Paguei":temProx?"Pagar parcela":"Marcar paga","",()=>{pagando=x.id;confirmando=null;render();}));
       }
-      const ultimo=(x.pagamentos||[])[(x.pagamentos||[]).length-1];
-      if(sit!=="paga"&&ultimo&&(x.recorrente||Number(x.parcelaTotal)>0)&&String(ultimo.data).slice(0,7)===mesAtual())ca.appendChild(btn("Desfazer","btn-ghost",()=>desfazer(x)));
       ca.appendChild(btn("Editar","btn-ghost",()=>abrirForm(x)));
       ca.appendChild(btn("Excluir","btn-ghost",()=>{confirmando=x.id;render();}));
     }
@@ -953,7 +999,8 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     const valorPago=Number(x.acordo)||Number(x.valor)||0;
     const ci=chequeInfo(x);
     const saida=descontar&&forma(x)==="debito"?(ci?ci.transferir:valorPago):0;
-    const pg=(x.pagamentos||[]).slice(-60).concat([{data:hoje,valor:valorPago,categoria:x.categoria||"Outros",pagamento:forma(x),saida,em:new Date().toISOString()}]);
+    const saidaCredito=descontar&&forma(x)==="credito"?valorPago:0;
+    const pg=(x.pagamentos||[]).slice(-60).concat([{data:hoje,valor:valorPago,categoria:x.categoria||"Outros",pagamento:forma(x),saida,saidaCredito,em:new Date().toISOString()}]);
     const pa=Number(x.parcelaAtual)||1,pt=Number(x.parcelaTotal)||0;
     if(x.recorrente){
       const prox=addMes(x.vencimento);
@@ -1068,7 +1115,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     mform.hidden=!mform.hidden;
     if(!mform.hidden){
       $("m-in-saldo").value=dinheiro.saldo!=null?fmtValorInput(saldoAtual()):"";$("m-in-renda").value=dinheiro.renda?fmtValorInput(dinheiro.renda):"";
-      $("m-in-limite").value=dinheiro.limite!=null?fmtValorInput(dinheiro.limite):"";$("m-in-cheque").value=dinheiro.chequeEspecial?fmtValorInput(dinheiro.chequeEspecial):"";
+      $("m-in-limite").value=dinheiro.limite!=null?fmtValorInput(limiteAtual()):"";$("m-in-cheque").value=dinheiro.chequeEspecial?fmtValorInput(dinheiro.chequeEspecial):"";
       $("m-in-poup").value=dinheiro.poupancaPct||"";$("m-err").textContent="";$("m-in-saldo").focus();
     }
   };

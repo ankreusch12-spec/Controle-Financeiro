@@ -8,7 +8,7 @@ Página única em `minhas-dividas/index.html`, publicada como artifact no claude
 
 - **Meu dinheiro**: saldo em débito, limite livre de crédito, renda, cheque especial e meta de poupança.
 - **Menu em abas**: Contas (as que você paga, com próximos vencimentos e atrasadas), Negativadas (Serasa, SPC, Boa Vista, separadas do dia a dia), Orçamento e Histórico.
-- **Ordem de pagamento**: prioridades primeiro, depois atrasadas e próximos vencimentos (negativadas ficam fora), com o saldo que sobra depois de cada conta.
+- **Contas**: Próximos vencimentos (só do mês), Vencidas e Contas pagas no mês; Meu dinheiro mostra débito e crédito separados, com o que fica depois das contas do mês.
 - **Contas fixas**: marcar "Paguei este mês" registra o pagamento e passa o vencimento para o mês seguinte.
 - **Orçamento do mês**: teto por categoria, gastos lançados e aviso a partir de 80% do teto.
 - **Histórico**: valor pago por mês e evolução do total em aberto.
