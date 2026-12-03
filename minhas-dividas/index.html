@@ -215,7 +215,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .pill.prio{background:var(--olive-dark);color:#F2EADB;font-weight:600}
 .plan{margin-top:18px}
 .plan-list{list-style:none;margin:0;padding:0;counter-reset:passo}
-.plan-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:4px 14px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line)}
+.plan-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line)}
 .plan-row:last-child{border-bottom:0}
 .plan-row .n{font-family:var(--f-display);font-weight:700;font-size:17px;color:var(--olive)}
 .plan-row.nao .n{color:var(--wine)}
@@ -672,7 +672,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       ul.appendChild(el("li","plan-row grp",titulo));
       itens.forEach(x=>{
         n++;const v=valorPlano(x);total+=v;saldo-=v;const ok=saldo>=0;if(ok)cabem++;
-        const li=el("li","plan-row"+(ok?"":" nao"));
+        const li=el("li","plan-row");
         li.appendChild(el("span","n",String(n)));
         const mid=el("div");mid.appendChild(el("div","nm",x.nome||"Sem descrição"));
         const sub=el("div","sub");
@@ -684,7 +684,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         sub.appendChild(forma(x)==="credito"?pill("Crédito","cred"):pill("Débito","deb"));
         mid.appendChild(sub);li.appendChild(mid);
         li.appendChild(el("span","v",brl.format(v)));
-        const af=el("span","after");af.appendChild(el("b",null,ok?brl.format(saldo):"falta "+brl.format(-saldo)));af.append(ok?"sobra depois":"sem saldo");li.appendChild(af);
         const ci=chequeInfo(x);
         if(ci){const ol=el("ol","steps");ol.appendChild(el("li",null,"Valor da conta: "+brl.format(Number(x.valor))));ol.appendChild(el("li",null,"O cheque especial cobre "+brl.format(ci.cobre)));ol.appendChild(el("li",null,"Transferir só a diferença: "+brl.format(ci.transferir)));li.appendChild(ol);}
         if(Array.isArray(x.passos)&&x.passos.length){
@@ -695,11 +694,11 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     });
     if(!n){const li=el("li","empty");li.appendChild(el("strong",null,"Nada para pagar agora"));li.appendChild(document.createTextNode("Contas que vencem até o fim do mês aparecem aqui, na ordem em que vale pagar. Tudo deste mês já está pago."));ul.appendChild(li);}
     $("plano-sum").textContent=n?brl.format(total):"";
-    $("plano-hint").textContent="Começando com "+brl.format(inicio)+" em conta. Primeiro as prioridades, depois o que sobrar.";
+    $("plano-hint").textContent="Contas deste mês ainda não pagas. Primeiro as prioridades, depois por data.";
     const rod=$("plano-rodape");rod.replaceChildren();rod.hidden=!n;
     if(n){
-      rod.appendChild(el("span",null,"Seu saldo paga "+cabem+" de "+n+" contas, na ordem acima."));
-      const b=el("b",null,saldo>=0?"Sobram "+brl.format(saldo):"Faltam "+brl.format(-saldo)+" para pagar tudo");b.style.color=saldo>=0?"var(--ok)":"var(--danger)";rod.appendChild(b);
+      rod.appendChild(el("span",null,plural(n,"conta para pagar","contas para pagar")+" este mês"));
+      rod.appendChild(el("b",null,"Total: "+brl.format(total)));
     }
   }
 
