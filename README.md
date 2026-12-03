@@ -2,7 +2,7 @@
 
 Ferramentas pessoais de controle financeiro.
 
-## Em Dia (antigo Minhas Dívidas)
+## Assistente Financeiro (antigo Minhas Dívidas)
 
 Página única em `minhas-dividas/index.html`, publicada como artifact no claude.ai.
 
