@@ -9,7 +9,7 @@ Página única em `minhas-dividas/index.html`, publicada como artifact no claude
 - **Meu dinheiro**: saldo em débito, limite livre de crédito, renda, cheque especial e caixinha (livre e trancada até uma data).
 - **Menu em abas**: Contas (as que você paga, com próximos vencimentos e atrasadas), Negativadas (Serasa, SPC, Boa Vista, separadas do dia a dia). (Orçamento e Histórico foram retirados do menu.)
 - **Contas**: Próximos vencimentos (só do mês), Vencidas e Contas pagas no mês; Meu dinheiro mostra débito e crédito separados, com o que fica depois das contas do mês.
-- **Mês a mês**: o mês atual e o próximo; as contas fixas se repetem e a renda do próximo mês é uma projeção ajustável.
+- **Seletor de mês** no topo da aba Contas: mês atual e o próximo (meses fechados aparecem a partir de dez/2026), com Renda, Contas do mês, Falta pagar e Resultado; as tabelas seguem o mês escolhido e a renda de meses futuros é ajustável.
 - **Contas fixas**: marcar "Paguei este mês" registra o pagamento e passa o vencimento para o mês seguinte.
 
 ### Onde ficam os dados

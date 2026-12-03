@@ -236,22 +236,41 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .panel.neg .panel-head{background:var(--wine-dark);color:#F6E9E3;border-bottom-color:var(--wine-dark)}
 .panel.neg .panel-head .hint{color:#E3C3BF}
 .single{padding-block:20px 8px}
-.money2{grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.85fr) minmax(0,.95fr)}
+.money2{grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr)}
 .money2 .cx .val{margin-bottom:4px}
 .money-form .full{grid-column:1/-1;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-.meses{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.meses-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.mes{padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-right:1px solid var(--line)}
-.mes:last-child{border-right:0}
-.mes-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mes-top h3{font-family:var(--f-display);font-size:18px;margin:0}
-.mes .pill.proj{background:var(--warn-soft);color:var(--warn-ink);font-weight:600}
-.mes .pill.atual{background:var(--olive-dark);color:#F2EADB;font-weight:600}
-.mes .sub{font-size:13px;color:var(--muted)}
-.mes .linkbtn{border:0;background:none;color:var(--wine);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:0 0 0 6px;text-decoration:underline}
-.mes .proj-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface-2);padding:8px;border-radius:8px}
-.mes .proj-form input{width:130px}
-@media (max-width:760px){.meses-grid{grid-template-columns:minmax(0,1fr)}.mes{border-right:0;border-bottom:1px solid var(--line)}.mes:last-child{border-bottom:0}}
+
+.mes-sel{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 20px 22px}
+.ms-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ms-head h2{font-size:clamp(24px,3.2vw,32px);margin:0}
+.ms-badge{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink)}
+.ms-badge.atual{background:var(--olive-dark);color:#F2EADB}
+.ms-badge.passado{background:var(--surface-2);color:var(--muted)}
+.ms-hint{margin:6px 0 0;color:var(--muted);font-size:14px}
+.ms-chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.ms-chip{flex:0 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.ms-chip b{font-size:15px}
+.ms-chip small{font-size:11px;color:var(--muted)}
+.ms-chip:hover{border-color:var(--olive)}
+.ms-chip[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:#F6F2E6}
+.ms-chip[aria-pressed="true"] small{color:#E6E2CF}
+.ms-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.ms-tile{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--olive);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ms-tile.t-contas{border-top-color:var(--wine)}
+.ms-tile.t-falta{border-top-color:var(--beige)}
+.ms-tile.t-res{background:var(--olive-dark);border-color:var(--olive-dark);color:#F2EADB}
+.ms-tile.t-res.neg{background:var(--wine-dark);border-color:var(--wine-dark)}
+.ms-tile .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ms-tile.t-res .lbl,.ms-tile.t-res .sub{color:#D8D0BA}
+.ms-tile .val{font-family:var(--f-display);font-size:clamp(20px,2.6vw,26px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-tile .sub{font-size:13px;color:var(--muted)}
+.ms-tile .split{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.ms-tile .split b{color:var(--ink);font-weight:600}
+.linkbtn{border:0;background:none;color:var(--wine);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+.proj-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface-2);padding:10px 12px;border-radius:8px;margin-top:12px}
+.proj-form input{width:140px}
+@media (max-width:900px){.ms-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.ms-tiles{grid-template-columns:minmax(0,1fr)}.mes-sel{padding:16px}}
 @media (max-width:980px){.money2{grid-template-columns:minmax(0,1fr)}.money2 > div{border-right:0;border-bottom:1px solid var(--line)}.money2 > div:last-child{border-bottom:0}}
 .calc{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .calc .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
@@ -302,7 +321,15 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
 <main class="wrap">
  <div data-view="contas">
-  <section class="money" aria-labelledby="h-money">
+  <section class="mes-sel" aria-labelledby="ms-titulo">
+    <div class="ms-head"><h2 id="ms-titulo">—</h2><span class="ms-badge" id="ms-badge"></span></div>
+    <p class="ms-hint" id="ms-hint">Escolha o mês: os números e as tabelas abaixo são daquele mês.</p>
+    <div class="ms-chips" id="ms-chips" role="group" aria-label="Escolher mês"></div>
+    <div class="ms-tiles" id="ms-tiles"></div>
+    <div id="ms-proj"></div>
+  </section>
+
+  <section class="money" id="money-sec" aria-labelledby="h-money">
     <div class="money-head">
       <div><h2 id="h-money">Meu dinheiro</h2><div class="hint" id="m-atualizado">Informe quanto você tem hoje para ver o que sobra depois das contas</div></div>
       <button class="btn btn-sm btn-ghost" id="btn-dinheiro" type="button">Atualizar valores</button>
@@ -326,7 +353,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
         </div>
         <span class="sub" id="m-limite-sub"></span>
       </div>
-      <div><span class="lbl">Renda mensal</span><span class="val" id="m-renda">R$ 0,00</span><span class="sub" id="m-renda-sub">salário e outras entradas</span><div class="bar" id="m-bar" hidden><span id="m-bar-fill"></span></div></div>
+      <div hidden><span class="lbl">Renda mensal</span><span class="val" id="m-renda">R$ 0,00</span><span class="sub" id="m-renda-sub">salário e outras entradas</span><div class="bar" id="m-bar" hidden><span id="m-bar-fill"></span></div></div>
       <div class="cx">
         <span class="lbl">Caixinha · poupança</span>
         <span class="val" id="m-cx">—</span>
@@ -352,16 +379,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     </form>
   </section>
 
-  <section class="totals tot3" aria-label="Resumo">
-    <div class="tile"><span class="lbl" id="t-aberto-lbl">A pagar este mês</span><span class="val" id="t-aberto">R$ 0,00</span><span class="split" id="t-aberto-split"></span><span class="sub" id="t-aberto-sub">0 contas</span></div>
-    <div class="tile alert"><span class="lbl">Vencidas</span><span class="val" id="t-venc">R$ 0,00</span><span class="sub" id="t-venc-sub">nada vencido</span></div>
-    <div class="tile"><span class="lbl" id="t-pago-lbl">Pago este mês</span><span class="val" id="t-pago">R$ 0,00</span><span class="split" id="t-pago-split"></span><span class="sub" id="t-pago-sub">0 pagamentos</span></div>
-  </section>
-
-  <section class="meses" aria-labelledby="h-meses">
-    <div class="money-head"><div><h2 id="h-meses">Mês a mês</h2><div class="hint">Este mês e o próximo. As contas se repetem; a renda do próximo mês é uma projeção que você pode ajustar.</div></div></div>
-    <div class="meses-grid" id="meses-grid"></div>
-  </section>
 
   <div class="notice" id="aviso-orcamento" hidden><span id="aviso-orcamento-txt"></span></div>
   <div class="notice" id="aviso-completar" hidden><span id="aviso-completar-txt"></span></div>
@@ -374,7 +391,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   </div>
 
   <div class="cols">
-    <section class="panel" aria-labelledby="h-proximos">
+    <section class="panel" id="sec-proximos" aria-labelledby="h-proximos">
       <div class="panel-head">
         <div><h2 id="h-proximos">Próximos vencimentos</h2><div class="hint" id="proximos-hint">Contas deste mês que ainda vão vencer</div></div>
         <span class="sum" id="sum-proximos">R$ 0,00</span>
@@ -383,7 +400,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <ul class="list" id="lista-proximos"></ul>
     </section>
 
-    <section class="panel overdue" aria-labelledby="h-vencidas">
+    <section class="panel overdue" id="sec-vencidas" aria-labelledby="h-vencidas">
       <div class="panel-head">
         <div><h2 id="h-vencidas">Vencidas</h2><div class="hint">Contas que você paga e passaram do vencimento</div></div>
         <span class="sum" id="sum-vencidas">R$ 0,00</span>
@@ -543,7 +560,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   const $ = (id)=>document.getElementById(id);
   let dividas=[], gastos=[], historico=[], dinheiro={}, orcamento={};
-  let store=null, filtro="Todas", confirmando=null, pagando=null, editId=null, histGravado=false, carregado=false;
+  let store=null, mesSel=null, filtro="Todas", confirmando=null, pagando=null, editId=null, histGravado=false, carregado=false;
 
   ["f-categoria","g-cat"].forEach(id=>{CATEGORIAS.forEach(c=>{const o=document.createElement("option");o.textContent=c;$(id).appendChild(o);});});
 
@@ -605,29 +622,21 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     const pendentes=abertas.concat(vencidas);
 
     const totAberto=pendentes.reduce((s,x)=>s+restante(x),0);
-    const doMesT=abertas.filter(noMes).concat(vencidas);
-    const totMes=doMesT.reduce((s,x)=>s+valorPlano(x),0);
-    $("t-aberto").textContent=brl.format(totMes);
-    $("t-aberto-sub").textContent=plural(doMesT.length,"conta","contas")+" (a vencer e vencidas)";
-    splitEl($("t-aberto-split"),doMesT.filter(x=>forma(x)==="debito").reduce((s,x)=>s+valorPlano(x),0),doMesT.filter(x=>forma(x)==="credito").reduce((s,x)=>s+valorPlano(x),0));
-
     const em30=abertas.filter(noMes);
-
     const totVenc=vencidas.reduce((s,x)=>s+restante(x),0);
-    $("t-venc").textContent=brl.format(totVenc);
-    $("t-venc-sub").textContent=vencidas.length?plural(vencidas.length,"conta vencida","contas vencidas"):"nada vencido";
-
     const mes=mesAtual();
-    const pagMes=todosPagamentos().filter(p=>String(p.data).slice(0,7)===mes);
-    $("t-pago").textContent=brl.format(pagMes.reduce((s,p)=>s+p.valor,0));
-    $("t-pago-sub").textContent=plural(pagMes.length,"pagamento","pagamentos");
-    splitEl($("t-pago-split"),pagMes.filter(p=>p.pagamento!=="credito").reduce((s,p)=>s+p.valor,0),pagMes.filter(p=>p.pagamento==="credito").reduce((s,p)=>s+p.valor,0));
-    const nomeMes=new Date().toLocaleDateString("pt-BR",{month:"long"});
-    $("t-aberto-lbl").textContent="A pagar em "+nomeMes;$("t-pago-lbl").textContent="Pago em "+nomeMes;
-    $("proximos-hint").textContent="Contas de "+nomeMes+" que ainda vão vencer";$("pagos-hint").textContent="Pagas em "+nomeMes;
+    const meses=listaMeses();
+    if(!meses.includes(mesSel))mesSel=mes;
+    const modo=mesSel===mes?"atual":mesSel<mes?"passado":"futuro";
+    renderMesSel(meses,modo);
+    const nm=mesNome(mesSel).split(" de ")[0];
+    $("h-proximos").textContent=modo==="futuro"?"Vencimentos previstos":"Próximos vencimentos";
+    $("proximos-hint").textContent=modo==="futuro"?"Contas que devem vencer em "+nm+" (as fixas se repetem)":"Contas de "+nm+" que ainda vão vencer";
+    $("pagos-hint").textContent="Pagas em "+nm;
 
     // filtros
-    const doMesLista=em30.slice().sort((a,b)=>(Number(a.prioridade)||99)-(Number(b.prioridade)||99)||cmpVenc(a,b));
+    const base=modo==="atual"?em30:modo==="futuro"?contasDoMes(mesSel,"futuro").itens:[];
+    const doMesLista=base.slice().sort((a,b)=>(Number(a.prioridade)||99)-(Number(b.prioridade)||99)||cmpVenc(a,b));
     const cats=["Todas","Débito","Crédito",...new Set(doMesLista.map(x=>x.categoria||"Outros"))];
     if(!cats.includes(filtro))filtro="Todas";
     const fbox=$("filtros");fbox.replaceChildren();
@@ -637,9 +646,12 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
     $("sum-proximos").textContent=brl.format(absF.reduce((s,x)=>s+valorPlano(x),0));
     $("sum-vencidas").textContent=brl.format(totVenc);
-    lista($("lista-proximos"),absF,{titulo:"Nenhuma conta a vencer este mês",texto:"Contas fixas do mês que vem aparecem aqui quando o mês virar. Use “+ Nova conta” para cadastrar outra."});
+    lista($("lista-proximos"),absF,modo==="futuro"?{titulo:"Nenhuma conta prevista",texto:"Contas fixas e contas com vencimento neste mês aparecem aqui."}:{titulo:"Nenhuma conta a vencer este mês",texto:"Contas fixas do mês que vem aparecem aqui quando o mês virar. Use “+ Nova conta” para cadastrar outra."});
     lista($("lista-vencidas"),vencidas,{titulo:"Nada vencido",texto:"Contas que passarem do vencimento aparecem aqui sozinhas. Dívidas do Serasa ficam na aba Negativadas."});
-    renderPagos(mes);
+    $("sec-proximos").hidden=modo==="passado";
+    $("sec-vencidas").hidden=modo!=="atual";
+    $("money-sec").hidden=modo!=="atual";
+    renderPagos(mesSel);
 
     $("aviso-exemplo").hidden=!dividas.some(x=>x.exemplo);
     const inc=pendentes.filter(incompleta);
@@ -716,7 +728,6 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     $("m-cx-tr").textContent=temCx?brl.format(cxt):"—";
     $("m-cx-tr-lbl").textContent=dinheiro.caixinhaAte?"Trancado até "+mesNome(dinheiro.caixinhaAte,true):"Trancado";
     $("m-cx-sub").textContent=temCx?"Fora do saldo da conta.":"Informe em Atualizar valores.";
-    renderMeses();
     $("m-atualizado").textContent=dinheiro.atualizadoEm?"Valores informados em "+br(dinheiro.atualizadoEm)+". Pagamentos marcados depois disso já foram descontados.":"Informe quanto você tem hoje no banco e no cartão";
   }
 
@@ -724,57 +735,76 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   function ymDe(off){const d=new Date();const m=new Date(d.getFullYear(),d.getMonth()+off,1);return m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");}
   function mesNome(ym,curto){const [y,m]=String(ym).split("-").map(Number);const d=new Date(y,m-1,1);return curto?d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")+"/"+y:d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});}
   function valorPago(x,p){const v=Number(p.valor)||0;if(!x.usaCheque)return v;const ch=Number(dinheiro.chequeEspecial)||0;return r2(v-Math.min(ch,v));}
-  // contas de um mês: no mês atual = pagas no mês + pendentes até o fim do mês; no próximo = as que se repetem + as que vencem nele
-  function contasDoMes(ym,atual){
-    let deb=0,cred=0,n=0,pago=0;
+  // contas de um mês. atual: pagas no mês + pendentes até o fim dele; passado: só o que foi pago; futuro: as fixas se repetem + as que vencem nele
+  function contasDoMes(ym,modo){
+    let deb=0,cred=0,n=0,pago=0,falta=0;const itens=[];
     const add=(f,v)=>{if(f==="credito")cred+=v;else deb+=v;n++;};
     dividas.forEach(x=>{
       if(x.tipo==="negativada")return;
-      if(atual){
+      if(modo!=="futuro"){
         (x.pagamentos||[]).forEach(p=>{if(String(p.data).slice(0,7)===ym){const v=valorPago(x,p);pago+=v;add(p.pagamento||forma(x),v);}});
-        if(x.status!=="paga"&&x.vencimento&&String(x.vencimento).slice(0,7)<=ym)add(forma(x),valorPlano(x));
+        if(modo==="atual"&&x.status!=="paga"&&x.vencimento&&String(x.vencimento).slice(0,7)<=ym){const v=valorPlano(x);falta+=v;add(forma(x),v);}
       }else{
         if(x.status==="paga"||!x.vencimento)return;
         const vm=String(x.vencimento).slice(0,7);
         const continua=x.recorrente||(Number(x.parcelaTotal)>0&&Number(x.parcelaAtual)<Number(x.parcelaTotal));
-        if(vm===ym||(vm<ym&&continua))add(forma(x),valorPlano(x));
+        if(vm===ym||(vm<ym&&continua)){
+          const v=valorPlano(x);falta+=v;add(forma(x),v);
+          let venc=x.vencimento;
+          if(vm!==ym){const [y,m]=ym.split("-").map(Number);const ult=new Date(y,m,0).getDate();venc=ym+"-"+String(Math.min(Number(String(x.vencimento).slice(8,10))||1,ult)).padStart(2,"0");}
+          itens.push({...x,vencimento:venc,_proj:true,parcelaAtual:vm!==ym&&Number(x.parcelaTotal)>0?Number(x.parcelaAtual||1)+1:x.parcelaAtual});
+        }
       }
     });
-    return {deb:r2(deb),cred:r2(cred),n,pago:r2(pago)};
+    return {deb:r2(deb),cred:r2(cred),total:r2(deb+cred),n,pago:r2(pago),falta:r2(falta),itens};
   }
+  const INICIO_MESES="2026-12"; // dados recomeçaram em dez/2026; meses anteriores estão incompletos
+  function listaMeses(){
+    const atual=mesAtual(),set=new Set();
+    dividas.forEach(x=>(x.pagamentos||[]).forEach(p=>{const m=String(p.data||"").slice(0,7);if(/^\d{4}-\d{2}$/.test(m)&&m<atual&&m>=INICIO_MESES)set.add(m);}));
+    return [...[...set].sort().slice(-4),atual,ymDe(1)];
+  }
+  function rendaDoMes(ym){const rp=(dinheiro.rendaProj||{})[ym];return ym!==mesAtual()&&rp!=null?Number(rp):(Number(dinheiro.renda)||0);}
   let editProj=null;
-  function renderMeses(){
-    const g=$("meses-grid");g.replaceChildren();
-    [0,1].forEach(off=>{
-      const ym=ymDe(off),atual=off===0;
-      const c=contasDoMes(ym,atual);
-      const proj=(dinheiro.rendaProj||{})[ym];
-      const renda=atual?(Number(dinheiro.renda)||0):(proj!=null?Number(proj):(Number(dinheiro.renda)||0));
-      const card=el("div","mes");
-      const top=el("div","mes-top");top.appendChild(el("h3",null,mesNome(ym).replace(/^./,c=>c.toUpperCase())));
-      top.appendChild(atual?pill("Mês atual","atual"):pill("Projeção","proj"));card.appendChild(top);
-      const calc=el("div","calc");
-      const row=(cls,a,b)=>{const r=el("div","row"+(cls?" "+cls:""));const sa=el("span");if(a instanceof Node)sa.appendChild(a);else sa.textContent=a;r.appendChild(sa);r.appendChild(el("span",null,b));calc.appendChild(r);return r;};
-      const lblR=el("span",null,atual?"Renda":"Renda prevista");
-      if(!atual){const lb=el("button","linkbtn","ajustar");lb.type="button";lb.onclick=()=>{editProj=editProj===ym?null:ym;renderMeses();};lblR.appendChild(lb);}
-      row("",lblR,renda?brl.format(renda):"—");
-      row("menos","− Contas no débito",brl.format(c.deb));
-      row("menos","− Contas no crédito",brl.format(c.cred));
-      const res=r2(renda-c.deb-c.cred);
-      row("total"+(res<0?" neg":""),"Resultado do mês",brl.format(res));
-      card.appendChild(calc);
-      if(!atual&&editProj===ym){
-        const f=el("form","proj-form");const inp=el("input");inp.inputMode="decimal";inp.placeholder="0,00";inp.value=fmtValorInput(renda);inp.setAttribute("aria-label","Renda prevista em "+mesNome(ym));
-        const ok=el("button","btn btn-sm btn-primary","Salvar");ok.type="submit";
-        const vol=btn("Usar renda atual","btn-ghost",async()=>{const rp={...(dinheiro.rendaProj||{})};delete rp[ym];editProj=null;await salvarResumo({rendaProj:rp},"Projeção removida");});
-        f.append(inp,ok,vol);
-        f.addEventListener("submit",async(ev)=>{ev.preventDefault();const v=parseValor(inp.value.trim());if(!(v>=0)){toast("Informe a renda em reais, por exemplo 3.300,00.");return;}editProj=null;await salvarResumo({rendaProj:{...(dinheiro.rendaProj||{}),[ym]:r2(v)}},"Projeção salva");});
-        card.appendChild(f);setTimeout(()=>inp.focus(),0);
-      }
-      const subTxt=c.n+(c.n===1?" conta":" contas")+(atual&&c.pago>0?" · "+brl.format(c.pago)+" já pagos":"")+(!atual?(proj!=null?" · renda ajustada por você":" · renda igual à atual"):"");
-      card.appendChild(el("span","sub",subTxt));
-      g.appendChild(card);
+  function renderMesSel(meses,modo){
+    const ym=mesSel,c=contasDoMes(ym,modo),renda=rendaDoMes(ym);
+    const nome=mesNome(ym);
+    $("ms-titulo").textContent=nome.charAt(0).toUpperCase()+nome.slice(1);
+    const bd=$("ms-badge");bd.textContent=modo==="atual"?"em andamento":modo==="futuro"?"previsão":"fechado";bd.className="ms-badge "+modo;
+    $("ms-hint").textContent=modo==="futuro"?"Previsão: as contas fixas se repetem e a renda pode ser ajustada.":modo==="passado"?"Mês fechado: mostra o que foi pago.":"Escolha o mês: os números e as tabelas abaixo são daquele mês.";
+    const ch=$("ms-chips");ch.replaceChildren();
+    meses.forEach(m=>{
+      const [y,mm]=m.split("-");const b=el("button","ms-chip");b.type="button";b.setAttribute("aria-pressed",String(m===ym));
+      const ab=new Date(Number(y),Number(mm)-1,1).toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
+      b.appendChild(el("b",null,ab.charAt(0).toUpperCase()+ab.slice(1)));
+      b.appendChild(el("small",null,y.slice(2)+(m===mesAtual()?" · aberto":m>mesAtual()?" · previsto":"")));
+      b.onclick=()=>{mesSel=m;editProj=null;filtro="Todas";render();};ch.appendChild(b);
     });
+    const tiles=$("ms-tiles");tiles.replaceChildren();
+    const tile=(cls,lbl,val)=>{const t=el("div","ms-tile "+cls);t.appendChild(el("span","lbl",lbl));t.appendChild(el("span","val",val));tiles.appendChild(t);return t;};
+    const t1=tile("t-renda",modo==="futuro"?"Renda prevista":"Renda do mês",renda?brl.format(renda):"—");
+    const s1=el("span","sub");
+    if(modo==="atual")s1.textContent="salário e outras entradas";
+    else{s1.textContent=(dinheiro.rendaProj||{})[ym]!=null?"valor ajustado · ":"igual à renda atual · ";const lb=el("button","linkbtn","ajustar");lb.type="button";lb.onclick=()=>{editProj=editProj===ym?null:ym;render();};s1.appendChild(lb);}
+    t1.appendChild(s1);
+    const t2=tile("t-contas","Contas do mês",brl.format(c.total));
+    const sp=el("span","split");const a=el("span");a.append("Débito ");a.appendChild(el("b",null,brl.format(c.deb)));const b2=el("span");b2.append("Crédito ");b2.appendChild(el("b",null,brl.format(c.cred)));sp.append(a,b2);t2.appendChild(sp);
+    t2.appendChild(el("span","sub",plural(c.n,"conta","contas")));
+    const t3=tile("t-falta","Falta pagar",brl.format(c.falta));
+    t3.appendChild(el("span","sub",modo==="futuro"?"nada pago ainda":brl.format(c.pago)+" já pagos"));
+    const res=r2(renda-c.total);
+    const t4=tile("t-res"+(res<0?" neg":""),"Resultado do mês",brl.format(res));
+    t4.appendChild(el("span","sub","renda − contas do mês"));
+    const pj=$("ms-proj");pj.replaceChildren();
+    if(editProj===ym&&modo!=="atual"){
+      const f=el("form","proj-form");f.appendChild(el("span",null,"Renda de "+nome.split(" de ")[0]+":"));
+      const inp=el("input");inp.inputMode="decimal";inp.placeholder="0,00";inp.value=fmtValorInput(renda);inp.setAttribute("aria-label","Renda de "+nome);
+      const ok=el("button","btn btn-sm btn-primary","Salvar");ok.type="submit";
+      const vol=btn("Usar renda atual","btn-ghost",async()=>{const rp={...(dinheiro.rendaProj||{})};delete rp[ym];editProj=null;await salvarResumo({rendaProj:rp},"Renda volta a ser a atual");});
+      f.append(inp,ok,vol);
+      f.addEventListener("submit",async(ev)=>{ev.preventDefault();const v=parseValor(inp.value.trim());if(!(v>=0)){toast("Informe a renda em reais, por exemplo 3.300,00.");return;}editProj=null;await salvarResumo({rendaProj:{...(dinheiro.rendaProj||{}),[ym]:r2(v)}},"Renda salva");});
+      pj.appendChild(f);setTimeout(()=>inp.focus(),0);
+    }
   }
   async function salvarResumo(extra,msg){const {id,...base}=dinheiro;try{await store.setDoc("financas","resumo",{...base,...extra});toast(msg);}catch(e){toast("Não foi possível salvar. Tente de novo.");}}
 
@@ -1058,6 +1088,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
     // ações
     const ca=el("div","c-acts");
+    if(x._proj){ca.appendChild(pill("Previsto","fixa"));li.appendChild(ca);return li;}
     if(pagando===x.id){
       const ci=chequeInfo(x),vp=Number(x.acordo)||Number(x.valor)||0,sd=forma(x)==="debito"?(ci?ci.transferir:vp):vp;
       const c=el("div","confirm");c.style.color="var(--ink)";
