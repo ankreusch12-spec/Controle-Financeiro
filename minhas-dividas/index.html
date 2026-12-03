@@ -196,6 +196,24 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .check input{width:auto}
 .pill.todo{background:var(--warn-soft);color:var(--warn-ink);font-weight:600}
 .pill.fixa{background:var(--surface-2);color:var(--ink)}
+.pill.prio{background:var(--olive-dark);color:#F2EADB;font-weight:600}
+.plan{margin-top:18px}
+.plan-list{list-style:none;margin:0;padding:0;counter-reset:passo}
+.plan-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:4px 14px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line)}
+.plan-row:last-child{border-bottom:0}
+.plan-row .n{font-family:var(--f-display);font-weight:700;font-size:17px;color:var(--olive)}
+.plan-row.nao .n{color:var(--wine)}
+.plan-row .nm{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.plan-row .sub{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.plan-row .v{font-weight:600;white-space:nowrap;text-align:right}
+.plan-row .after{font-size:13px;white-space:nowrap;text-align:right;color:var(--muted);min-width:120px}
+.plan-row .after b{display:block;font-size:14px;color:var(--ink)}
+.plan-row.nao .after b{color:var(--danger)}
+.plan-row.grp{background:var(--surface-2);padding-block:6px;grid-template-columns:1fr;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.steps{grid-column:2/-1;margin:2px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+.steps li{margin:2px 0}
+.plan-sum{padding:12px 16px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:560px){.plan-row{grid-template-columns:24px minmax(0,1fr)}.plan-row .v,.plan-row .after{grid-column:2;text-align:left}}
 </style>
 
 <header class="hero">
@@ -252,6 +270,15 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   <div class="notice" id="aviso-local" hidden>
     <span>Não consegui conectar ao armazenamento da sua conta. Os dados ficam salvos só neste navegador por enquanto.</span>
   </div>
+
+  <section class="panel plan" aria-labelledby="h-plano">
+    <div class="panel-head">
+      <div><h2 id="h-plano">Ordem de pagamento</h2><div class="hint" id="plano-hint">Primeiro as prioridades, depois o que sobrar</div></div>
+      <span class="sum" id="plano-sum"></span>
+    </div>
+    <ul class="plan-list" id="plano-lista"></ul>
+    <div class="plan-sum" id="plano-rodape"></div>
+  </section>
 
   <div class="cols">
     <section class="panel" aria-labelledby="h-proximos">
@@ -345,6 +372,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       <div class="field"><label for="f-valor">Valor (R$)</label><input id="f-valor" inputmode="decimal" placeholder="0,00"><span class="help" id="valor-help">Valor da parcela ou da conta</span></div>
       <div class="field"><label for="f-venc">Vencimento</label><input id="f-venc" type="date"><span class="help">Pode deixar em branco se não souber</span></div>
       <div class="field full"><label class="check"><input type="checkbox" id="f-rec"> Conta fixa: repete todo mês no mesmo dia</label></div>
+      <div class="field"><label for="f-prio">Prioridade</label><select id="f-prio"><option value="">Normal</option><option value="1">1ª (pagar primeiro)</option><option value="2">2ª</option><option value="3">3ª</option><option value="4">4ª</option><option value="5">5ª</option></select></div>
       <div class="field"><label for="f-pa">Parcela atual</label><input id="f-pa" type="number" min="1" placeholder="Ex.: 3"></div>
       <div class="field"><label for="f-pt">Total de parcelas</label><input id="f-pt" type="number" min="1" placeholder="Ex.: 12"></div>
       <div class="field neg-only"><label for="f-orgao">Onde está negativada</label>
@@ -489,6 +517,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     $("aviso-completar-txt").textContent=inc.length?(plural(inc.length,"conta está","contas estão")+" sem valor ou sem data: "+inc.map(x=>x.nome).join(", ")+". Toque em Editar para completar."):"";
 
     renderDinheiro(em30,vencidas);
+    renderPlano(abertas,vencidas);
     renderOrcamento();
     renderHistorico(totAberto);
   }
@@ -518,6 +547,56 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       $("m-bar").hidden=false;$("m-bar").classList.toggle("over",pct>100);$("m-bar-fill").style.width=Math.min(pct,100)+"%";
     }else{$("m-renda-sub").textContent="salário e outras entradas";$("m-bar").hidden=true;}
     $("m-atualizado").textContent=dinheiro.atualizadoEm?"Valores atualizados em "+br(dinheiro.atualizadoEm):"Informe quanto você tem hoje para ver o que sobra depois das contas";
+  }
+
+  // ---------- ordem de pagamento ----------
+  function valorPlano(x){return x.tipo==="negativada"?(Number(x.acordo)||Number(x.valor)||0):(Number(x.valor)||0);}
+  function renderPlano(abertas,vencidas){
+    const pend=abertas.concat(vencidas).filter(x=>valorPlano(x)>0);
+    const prio=pend.filter(x=>Number(x.prioridade)>0).sort((a,b)=>Number(a.prioridade)-Number(b.prioridade)||cmpVenc(a,b));
+    const resto=pend.filter(x=>!(Number(x.prioridade)>0));
+    const grupos=[
+      ["Prioridades",prio],
+      ["Atrasadas",resto.filter(x=>situacao(x)==="atrasada").sort(cmpVenc)],
+      ["Vencem nos próximos 30 dias",resto.filter(x=>situacao(x)==="aberta"&&x.vencimento&&diasAte(x.vencimento)<=30).sort(cmpVenc)],
+      ["Sem data de vencimento",resto.filter(x=>situacao(x)==="aberta"&&!x.vencimento)],
+      ["Negativadas (valor do acordo)",resto.filter(x=>situacao(x)==="negativada").sort((a,b)=>valorPlano(a)-valorPlano(b))]
+    ];
+    const ul=$("plano-lista");ul.replaceChildren();
+    let saldo=Number(dinheiro.saldo)||0,n=0,cabem=0,total=0;
+    const inicio=saldo;
+    grupos.forEach(([titulo,itens])=>{
+      if(!itens.length)return;
+      ul.appendChild(el("li","plan-row grp",titulo));
+      itens.forEach(x=>{
+        n++;const v=valorPlano(x);total+=v;saldo-=v;const ok=saldo>=0;if(ok)cabem++;
+        const li=el("li","plan-row"+(ok?"":" nao"));
+        li.appendChild(el("span","n",String(n)));
+        const mid=el("div");mid.appendChild(el("div","nm",x.nome||"Sem descrição"));
+        const sub=el("div","sub");
+        if(Number(x.prioridade)>0)sub.appendChild(pill(x.prioridade+"ª prioridade","prio"));
+        const sit=situacao(x),d=diasAte(x.vencimento);
+        if(sit==="atrasada")sub.appendChild(pill("Atrasada há "+plural(-d,"dia","dias"),"late"));
+        else if(sit==="negativada")sub.appendChild(pill(x.acordo?"Acordo":"Negativada","neg"));
+        else if(x.vencimento)sub.appendChild(el("span",null,d===0?"Vence hoje":"Vence "+br(x.vencimento)));
+        sub.appendChild(forma(x)==="credito"?pill("Crédito","cred"):pill("Débito","deb"));
+        mid.appendChild(sub);li.appendChild(mid);
+        li.appendChild(el("span","v",brl.format(v)));
+        const af=el("span","after");af.appendChild(el("b",null,ok?brl.format(saldo):"falta "+brl.format(-saldo)));af.append(ok?"sobra depois":"sem saldo");li.appendChild(af);
+        if(Array.isArray(x.passos)&&x.passos.length){
+          const ol=el("ol","steps");x.passos.forEach(p=>{ol.appendChild(el("li",null,(p.texto||"")+(Number(p.valor)>0?": "+brl.format(Number(p.valor)):"")));});li.appendChild(ol);
+        }
+        ul.appendChild(li);
+      });
+    });
+    if(!n){const li=el("li","empty");li.appendChild(el("strong",null,"Nada para pagar agora"));li.appendChild(document.createTextNode("Contas com valor e vencimento nos próximos 30 dias aparecem aqui, na ordem em que vale pagar."));ul.appendChild(li);}
+    $("plano-sum").textContent=n?brl.format(total):"";
+    $("plano-hint").textContent="Começando com "+brl.format(inicio)+" em conta. Primeiro as prioridades, depois o que sobrar.";
+    const rod=$("plano-rodape");rod.replaceChildren();rod.hidden=!n;
+    if(n){
+      rod.appendChild(el("span",null,"Seu saldo paga "+cabem+" de "+n+" contas, na ordem acima."));
+      const b=el("b",null,saldo>=0?"Sobram "+brl.format(saldo):"Faltam "+brl.format(-saldo)+" para pagar tudo");b.style.color=saldo>=0?"var(--ok)":"var(--danger)";rod.appendChild(b);
+    }
   }
 
   // ---------- orçamento ----------
@@ -667,6 +746,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     if(x.credor)meta.appendChild(el("span",null,x.credor));
     meta.appendChild(forma(x)==="credito"?pill("Crédito","cred"):pill("Débito","deb"));
     meta.appendChild(pill(x.categoria||"Outros"));
+    if(Number(x.prioridade)>0&&x.status!=="paga")meta.appendChild(pill(x.prioridade+"ª prioridade","prio"));
     if(x.recorrente)meta.appendChild(pill("Todo mês","fixa"));
     if(sit==="paga"){meta.appendChild(el("span",null,"Quitada em "+br(x.pagaEm)));}
     else if(sit==="negativada"){
@@ -720,7 +800,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     const pa=Number(x.parcelaAtual)||1,pt=Number(x.parcelaTotal)||0;
     if(x.recorrente){
       const prox=addMes(x.vencimento);
-      salvar(x.id,{...limpo(x),vencimento:prox,pagamentos:pg,tipo:"aberta"},"Pagamento registrado. Próximo vencimento: "+br(prox));
+      salvar(x.id,{...limpo(x),vencimento:prox,pagamentos:pg,tipo:"aberta",passos:null},"Pagamento registrado. Próximo vencimento: "+br(prox));
     }else if(pt>0&&pa<pt){
       const prox=addMes(x.vencimento);
       salvar(x.id,{...limpo(x),parcelaAtual:pa+1,vencimento:prox,pagamentos:pg,tipo:"aberta"},"Parcela "+pa+"/"+pt+" paga. Próxima vence em "+br(prox));
@@ -750,7 +830,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       $("f-nome").value=x.nome||"";$("f-credor").value=x.credor||"";$("f-categoria").value=CATEGORIAS.includes(x.categoria)?x.categoria:"Outros";
       $("f-valor").value=Number(x.valor)>0?fmtValorInput(x.valor):"";$("f-venc").value=x.vencimento||"";
       $("f-pa").value=x.parcelaAtual||"";$("f-pt").value=x.parcelaTotal||"";$("f-orgao").value=x.orgao||"";
-      $("f-acordo").value=x.acordo?fmtValorInput(x.acordo):"";$("f-obs").value=x.obs||"";$("f-rec").checked=!!x.recorrente;
+      $("f-acordo").value=x.acordo?fmtValorInput(x.acordo):"";$("f-obs").value=x.obs||"";$("f-rec").checked=!!x.recorrente;$("f-prio").value=x.prioridade?String(x.prioridade):"";
       setTipo(x.tipo==="negativada"?"negativada":"aberta");
       form.querySelector('input[name="pagamento"][value="'+forma(x)+'"]').checked=true;
     }else{$("f-venc").value=hojeISO();setTipo("aberta");}
@@ -779,7 +859,7 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
       tipo,pagamento:form.querySelector('input[name="pagamento"]:checked').value,nome,credor:$("f-credor").value.trim(),categoria:$("f-categoria").value,
       valor:r2(valor),vencimento:venc,recorrente:$("f-rec").checked,parcelaAtual:pt?(pa||1):null,parcelaTotal:pt||null,
       orgao:tipo==="negativada"?($("f-orgao").value||null):null,acordo:tipo==="negativada"&&acordo?r2(acordo):null,
-      obs:$("f-obs").value.trim(),exemplo:false};
+      obs:$("f-obs").value.trim(),prioridade:$("f-prio").value?Number($("f-prio").value):null,exemplo:false};
     dlg.close();
     if(editId)await salvar(editId,data,"Alterações salvas");
     else{data.atualizadaEm=new Date().toISOString();try{await store.add("dividas",data);toast("Dívida cadastrada");}catch(e){toast("Não foi possível cadastrar. Tente de novo.");}}
