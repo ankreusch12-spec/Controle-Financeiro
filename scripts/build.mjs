@@ -60,6 +60,11 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 writeFileSync("dist/index.html", html);
 writeFileSync("dist/versao.txt", versao);
+// Política de privacidade: o e-mail de contato (opcional) vem da variável CONTATO_EMAIL.
+const contato = (process.env.CONTATO_EMAIL || "").trim();
+if (contato && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(contato)) falha("CONTATO_EMAIL inválido.");
+writeFileSync("dist/privacidade.html", readFileSync("pwa/privacidade.html", "utf8").replace("<!--CONTATO-->",
+  contato ? `<p>Dúvidas ou pedidos sobre os seus dados: <a href="mailto:${contato}">${contato}</a>.</p>` : ""));
 for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"])
   copyFileSync("pwa/" + f, "dist/" + f);
 console.log("✔ dist/ pronto");

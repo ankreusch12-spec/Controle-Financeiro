@@ -38,3 +38,13 @@ O app do Claude não deixa baixar arquivos, então peça ao Claude, no projeto, 
 
 - Toda mudança aprovada no GitHub atualiza o mesmo link sozinha.
 - No plano grátis, o Supabase pausa o projeto depois de uma semana sem uso. Se o app não carregar, entre no Supabase e clique em **Restore project**.
+
+## Abrir o cadastro para outras pessoas
+
+1. **SQL**: rode de novo o [`supabase/schema.sql`](../supabase/schema.sql) inteiro (ele só acrescenta a função de excluir conta).
+2. **E-mail (SMTP)**: em **Project Settings → Authentication → SMTP Settings**, ligue *Enable Custom SMTP* e preencha com um serviço de e-mail
+   (por exemplo, Gmail com senha de app: host `smtp.gmail.com`, porta `465`). Sem isso, os e-mails de confirmação não chegam para quem é de fora.
+3. **Endereços**: em **Authentication → URL Configuration**, coloque o link do app em *Site URL* e também em *Redirect URLs*.
+4. **Senha**: em **Authentication → Sign In / Providers → Email**, deixe *Confirm email* ligado e *Minimum password length* em 8.
+5. **Abrir**: em **Authentication → Sign In / Providers**, ligue *Allow new users to sign up* (deixe *anonymous sign-ins* desligado).
+6. (Opcional) Na Vercel, crie a variável `CONTATO_EMAIL` para mostrar um e-mail de contato na política de privacidade.

@@ -184,6 +184,13 @@ body.bloqueado .hero,body.bloqueado main{display:none}
 .login-card .btn:disabled{filter:saturate(.6) opacity(.8)}
 .login-erro{color:var(--wine);font-size:13px;min-height:1em;margin:0;text-align:center}
 .login-erro:empty{display:none}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.login-info{font-size:14px;line-height:1.45;margin:0;padding:12px 14px;border-radius:10px;background:var(--ok-soft);color:var(--ink);text-align:center}
+.login-info:empty{display:none}
+.login-nota{font-size:12px;color:var(--muted);margin:0;text-align:center}
+.login-nota a,.login-links button{color:var(--wine);font-weight:600}
+.login-links{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin-top:2px}
+.login-links button{background:none;border:0;padding:8px 2px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
 .login-erro.tremer{animation:tremer .3s}
 body.saindo-login .login-card{animation:sair .25s ease-in both}
 @keyframes entrar{from{opacity:0;transform:translateY(12px)}}
@@ -313,11 +320,19 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
 <section class="login" id="login" hidden>
   <form class="login-card" id="login-form" novalidate>
     <img class="login-logo" src="/apple-touch-icon.png" alt="" width="72" height="72">
-    <h1>Assistente Financeiro</h1>
+    <h1 id="login-titulo">Assistente Financeiro</h1>
+    <p class="login-info" id="login-info" role="status"></p>
     <input id="login-email" type="email" autocomplete="username" inputmode="email" placeholder="E-mail" aria-label="E-mail" required>
     <input id="login-senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
+    <input id="login-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha" aria-label="Repita a senha" hidden>
     <p class="login-erro" id="login-erro" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="login-btn">Entrar</button>
+    <p class="login-nota" id="login-nota" hidden>Ao criar a conta, você concorda com a <a href="/privacidade.html">política de privacidade</a>.</p>
+    <div class="login-links">
+      <button type="button" id="lk-esqueci">Esqueci a senha</button>
+      <button type="button" id="lk-criar">Criar conta</button>
+      <button type="button" id="lk-entrar" hidden>Já tenho conta</button>
+    </div>
   </form>
 </section>
 
@@ -508,6 +523,13 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
     <label class="btn btn-sm btn-ghost" for="arq-backup">Restaurar cópia</label>
     <input id="arq-backup" type="file" accept="application/json,.json" hidden>
     <button class="btn btn-sm btn-ghost" id="btn-sair" type="button" hidden>Sair</button>
+    <button class="btn btn-sm btn-ghost" id="btn-excluir-conta" type="button" hidden>Excluir minha conta</button>
+    <a class="btn btn-sm btn-ghost" id="lk-privacidade" href="/privacidade.html" hidden>Privacidade</a>
+  </div>
+  <div class="notice" id="aviso-excluir" hidden>
+    <span>Excluir a sua conta apaga o seu login e todos os seus dados para sempre. Se quiser guardar, baixe uma cópia antes.</span>
+    <button class="btn btn-sm btn-primary" id="btn-excluir-ok" type="button">Excluir tudo</button>
+    <button class="btn btn-sm btn-ghost" id="btn-excluir-nao" type="button">Cancelar</button>
   </div>
   <div class="notice" id="aviso-restaurar" hidden>
     <span id="restaurar-txt"></span>
@@ -1331,9 +1353,10 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
   // A configuração só existe na versão publicada (injetada no build pelas variáveis de ambiente).
   const CFG=window.APP_CONFIG||null;
   function supaStore(){
-    const URLB=CFG.url.replace(/\/+$/,""), CHAVE=CFG.key, KS="af:sessao";
+    const URLB=CFG.url.replace(/\/+$/,""), CHAVE=CFG.key, KS="af:sessao", VOLTA=location.origin+"/";
     let sessao=null;try{sessao=JSON.parse(localStorage.getItem(KS)||"null");}catch(e){sessao=null;}
     const guardar=(s)=>{sessao=s;try{s?localStorage.setItem(KS,JSON.stringify(s)):localStorage.removeItem(KS);}catch(e){}};
+    const enc=encodeURIComponent;
     async function auth(tipo,corpo){
       const r=await fetch(URLB+"/auth/v1/token?grant_type="+tipo,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify(corpo)});
       if(!r.ok)throw new Error(r.status===400?"credenciais":"rede");
@@ -1350,7 +1373,6 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       if(!r.ok)throw new Error("rede");
       return r.status===204?null:r.json();
     }
-    const enc=encodeURIComponent;
     function local(c,fn){const arr=(brutos[c]||[]).map(x=>({...x}));aplicar(c,fn(arr));render();}
     async function carregar(){
       const linhas=await api("registros?select=colecao,id,dados");
@@ -1364,15 +1386,58 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       add:async(c,d)=>{const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await st.setDoc(c,id,d);},
       remove:async(c,id)=>{await api("registros?colecao=eq."+enc(c)+"&id=eq."+enc(id),{method:"DELETE"});local(c,arr=>arr.filter(x=>x.id!==id));},
       entrar:async(email,senha)=>{await auth("password",{email,password:senha});},
+      criarConta:async(email,senha)=>{
+        const r=await fetch(URLB+"/auth/v1/signup?redirect_to="+enc(VOLTA),{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({email,password:senha})});
+        let j={};try{j=await r.json();}catch(e){}
+        if(!r.ok){const c=j.error_code||j.code||"";throw new Error(r.status===429||/rate_limit/.test(c)?"limite":c==="weak_password"?"senha-fraca":c==="signup_disabled"?"fechado":/email/.test(c)?"email":"rede");}
+        if(j.access_token){guardar({access_token:j.access_token,refresh_token:j.refresh_token,expira:Date.now()+(j.expires_in||3600)*1000});return "logado";}
+        return "confirmar";
+      },
+      recuperar:async(email)=>{const r=await fetch(URLB+"/auth/v1/recover?redirect_to="+enc(VOLTA),{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({email})});if(r.status===429)throw new Error("limite");if(!r.ok&&r.status>=500)throw new Error("rede");},
+      novaSenha:async(senha)=>{
+        if(!sessao)throw new Error("sem-sessao");
+        const r=await fetch(URLB+"/auth/v1/user",{method:"PUT",headers:{apikey:CHAVE,Authorization:"Bearer "+sessao.access_token,"Content-Type":"application/json"},body:JSON.stringify({password:senha})});
+        if(!r.ok){let j={};try{j=await r.json();}catch(e){}throw new Error((j.error_code||j.code)==="weak_password"?"senha-fraca":(j.error_code||j.code)==="same_password"?"mesma":"rede");}
+      },
+      // Link do e-mail (confirmação ou nova senha) volta com a sessão no fim do endereço (#...).
+      lerRetorno:()=>{
+        const h=new URLSearchParams(location.hash.slice(1));
+        if(!h.has("access_token")&&!h.has("error"))return null;
+        history.replaceState(null,"",location.pathname);
+        if(h.get("error"))return {erro:h.get("error_code")||h.get("error")};
+        const tipo=h.get("type")||"";
+        if(!["signup","recovery","invite","magiclink","email_change"].includes(tipo))return null;
+        guardar({access_token:h.get("access_token"),refresh_token:h.get("refresh_token"),expira:Date.now()+(Number(h.get("expires_in"))||3600)*1000});
+        return {tipo};
+      },
+      excluirConta:async()=>{await api("rpc/excluir_minha_conta",{method:"POST",body:"{}"});guardar(null);},
       sair:async()=>{try{if(sessao)await fetch(URLB+"/auth/v1/logout",{method:"POST",headers:{apikey:CHAVE,Authorization:"Bearer "+sessao.access_token}});}catch(e){}guardar(null);location.reload();},
       logado:()=>!!sessao,
       carregar
     };
     return st;
   }
-  function mostrarLogin(){document.body.classList.add("bloqueado");$("login").hidden=false;setTimeout(()=>$("login-email").focus(),0);}
+  function mostrarLogin(modo){document.body.classList.add("bloqueado");$("login").hidden=false;setModo(modo||"entrar");}
+  let modo="entrar";
+  const MODOS={
+    entrar:{t:"Assistente Financeiro",b:"Entrar",email:1,senha:1,senha2:0,nota:0,esq:1,criar:1,voltar:0},
+    criar:{t:"Criar conta",b:"Criar conta",email:1,senha:1,senha2:1,nota:1,esq:0,criar:0,voltar:1},
+    esqueci:{t:"Esqueci a senha",b:"Enviar link",email:1,senha:0,senha2:0,nota:0,esq:0,criar:0,voltar:1},
+    nova:{t:"Nova senha",b:"Salvar nova senha",email:0,senha:1,senha2:1,nota:0,esq:0,criar:0,voltar:0}
+  };
+  function setModo(m,info){
+    modo=m;const c=MODOS[m];
+    $("login-titulo").textContent=c.t;$("login-btn").textContent=c.b;
+    $("login-email").hidden=!c.email;$("login-senha").hidden=!c.senha;$("login-senha2").hidden=!c.senha2;$("login-nota").hidden=!c.nota;
+    $("lk-esqueci").hidden=!c.esq;$("lk-criar").hidden=!c.criar;$("lk-entrar").hidden=!c.voltar;
+    $("login-senha").autocomplete=m==="entrar"?"current-password":"new-password";
+    $("login-senha").placeholder=m==="entrar"?"Senha":"Senha (mínimo 8 caracteres)";
+    $("login-senha").value="";$("login-senha2").value="";
+    $("login-erro").textContent="";$("login-info").textContent=info||"";
+    setTimeout(()=>{const alvo=c.email&&!$("login-email").value?"login-email":c.senha?"login-senha":"login-email";$(alvo).focus();},0);
+  }
   async function abrirApp(){
-    document.body.classList.remove("bloqueado");$("login").hidden=true;$("btn-sair").hidden=false;
+    document.body.classList.remove("bloqueado");$("login").hidden=true;$("btn-sair").hidden=false;$("btn-excluir-conta").hidden=false;$("lk-privacidade").hidden=false;
     $("status-armaz").textContent="Carregando…";
     try{await store.carregar();$("status-armaz").textContent="Salvo na sua conta, protegido por login. Os dados aparecem em qualquer aparelho em que você entrar.";}
     catch(e){if(e.message!=="sem-sessao")$("status-armaz").textContent="Sem conexão agora. Tente de novo em instantes.";}
@@ -1411,16 +1476,36 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
   render();
   if(CFG){
     store=supaStore();$("foot-acts").hidden=false;
+    const ERROS={credenciais:"E-mail ou senha incorretos. Se acabou de criar a conta, confirme pelo link no seu e-mail.",limite:"Muitas tentativas. Espere alguns minutos e tente de novo.","senha-fraca":"Senha fraca. Use pelo menos 8 caracteres, com letras e números.",fechado:"O cadastro está fechado no momento.",email:"Esse e-mail não parece válido.",mesma:"A nova senha precisa ser diferente da anterior.","sem-sessao":"O link expirou. Peça outro em Esqueci a senha.",rede:"Não consegui conectar. Verifique a internet."};
+    function erro(msg){const er=$("login-erro");er.textContent=msg;er.classList.remove("tremer");void er.offsetWidth;er.classList.add("tremer");}
+    function entrarNoApp(){document.body.classList.add("saindo-login");setTimeout(()=>{document.body.classList.remove("saindo-login");abrirApp();},matchMedia("(prefers-reduced-motion:reduce)").matches?0:220);}
+    $("lk-esqueci").onclick=()=>setModo("esqueci");
+    $("lk-criar").onclick=()=>setModo("criar");
+    $("lk-entrar").onclick=()=>setModo("entrar");
     $("login-form").onsubmit=async(ev)=>{
       ev.preventDefault();
-      const email=$("login-email").value.trim(),senha=$("login-senha").value;
-      if(!email||!senha){$("login-erro").textContent="Preencha e-mail e senha.";return;}
+      const email=$("login-email").value.trim(),senha=$("login-senha").value,senha2=$("login-senha2").value;
+      const c=MODOS[modo];
+      if(c.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){erro("Informe um e-mail válido.");return;}
+      if(c.senha&&!senha){erro("Informe a senha.");return;}
+      if(c.senha2&&senha.length<8){erro("A senha precisa ter pelo menos 8 caracteres.");return;}
+      if(c.senha2&&senha!==senha2){erro("As duas senhas não são iguais.");return;}
       $("login-btn").disabled=true;$("login-erro").textContent="";
-      try{await store.entrar(email,senha);$("login-senha").value="";document.body.classList.add("saindo-login");setTimeout(()=>{document.body.classList.remove("saindo-login");abrirApp();},matchMedia("(prefers-reduced-motion:reduce)").matches?0:220);}
-      catch(e){const er=$("login-erro");er.textContent=e.message==="credenciais"?"E-mail ou senha incorretos.":"Não consegui conectar. Verifique a internet.";er.classList.remove("tremer");void er.offsetWidth;er.classList.add("tremer");}
+      try{
+        if(modo==="entrar"){await store.entrar(email,senha);$("login-senha").value="";entrarNoApp();}
+        else if(modo==="criar"){const r=await store.criarConta(email,senha);if(r==="logado")entrarNoApp();else setModo("entrar","Quase lá! Enviamos um link para "+email+". Abra o e-mail e toque no link para ativar a conta. Depois é só entrar.");}
+        else if(modo==="esqueci"){await store.recuperar(email);setModo("entrar","Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Confira também o spam.");}
+        else if(modo==="nova"){await store.novaSenha(senha);toast("Senha alterada.");entrarNoApp();}
+      }catch(e){erro(ERROS[e.message]||ERROS.rede);}
       finally{$("login-btn").disabled=false;}
     };
-    if(store.logado())abrirApp();else mostrarLogin();
+    $("btn-excluir-conta").onclick=()=>{$("aviso-excluir").hidden=false;$("aviso-excluir").scrollIntoView({block:"center"});};
+    $("btn-excluir-nao").onclick=()=>{$("aviso-excluir").hidden=true;};
+    $("btn-excluir-ok").onclick=async()=>{$("btn-excluir-ok").disabled=true;try{await store.excluirConta();location.reload();}catch(e){toast("Não consegui excluir agora. Tente de novo.");$("btn-excluir-ok").disabled=false;}};
+    const volta=store.lerRetorno();
+    if(volta&&volta.erro)mostrarLogin(),setModo("entrar",volta.erro==="otp_expired"?"Esse link expirou ou já foi usado. Entre com a sua senha ou peça um novo link em Esqueci a senha.":"Não consegui usar esse link. Tente de novo.");
+    else if(volta&&volta.tipo==="recovery")mostrarLogin("nova");
+    else if(store.logado())abrirApp();else mostrarLogin();
     // Ao voltar para o app, confere se saiu versão nova e recarrega sozinho.
     async function conferirVersao(){try{const r=await fetch("/versao.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&CFG.versao&&v!==CFG.versao)location.reload();}catch(e){}}
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)conferirVersao();if(!document.hidden&&store.logado()&&carregado)store.carregar().catch(()=>{});});
