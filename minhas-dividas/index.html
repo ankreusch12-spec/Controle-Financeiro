@@ -122,6 +122,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .item .stripe{grid-row:1/span 4}
 }
 .item:last-child{border-bottom:0}
+.item.tocavel{cursor:pointer}
+@media (hover:hover){.item.tocavel:hover{background:var(--surface-2)}}
 .stripe{border-radius:0 3px 3px 0;background:var(--line)}
 .item.s-soon .stripe{background:var(--olive)}
 .item.s-today .stripe{background:var(--wine)}
@@ -564,6 +566,7 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       <div class="field"><label for="f-categoria">Categoria</label><select id="f-categoria"></select></div>
       <div class="field"><label for="f-valor">Valor (R$)</label><input id="f-valor" inputmode="decimal" placeholder="0,00"><span class="help" id="valor-help">Valor da parcela ou da conta</span></div>
       <div class="field"><label for="f-venc">Vencimento</label><input id="f-venc" type="date"><span class="help">Pode deixar em branco se não souber</span></div>
+      <div class="field" id="campo-pagoem" hidden><label for="f-pagoem">Pago em</label><input id="f-pagoem" type="date"><span class="help">Data em que você pagou</span></div>
       <div class="field full"><label class="check"><input type="checkbox" id="f-rec"> Conta fixa: repete todo mês no mesmo dia</label></div>
       <div class="field full"><label class="check"><input type="checkbox" id="f-cheque"> Usa o cheque especial: transfiro só a diferença</label><span class="help">O app desconta o valor do cheque especial (em Meu dinheiro) e mostra quanto transferir.</span></div>
       <div class="field"><label for="f-prio">Prioridade</label><select id="f-prio"><option value="">Normal</option><option value="1">1ª (pagar primeiro)</option><option value="2">2ª</option><option value="3">3ª</option><option value="4">4ª</option><option value="5">5ª</option></select></div>
@@ -880,8 +883,10 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       const cf=el("div","c-forma");cf.appendChild(p.pagamento==="credito"?pill("Crédito","cred"):pill("Débito","deb"));li.appendChild(cf);
       li.appendChild(el("div","c-valor",brl.format(Number(p.valor)||0)));
       const ca=el("div","c-acts");
+      const pi=(x.pagamentos||[]).indexOf(p);
+      ca.appendChild(btn("Editar","btn-ghost",()=>abrirForm(x,null,pi)));
       if(ultimo)ca.appendChild(btn("Desfazer","btn-ghost",()=>{if(x.status==="paga")salvar(x.id,{...limpo(x),status:"pendente",pagaEm:null,pagamentos:(x.pagamentos||[]).slice(0,-1)},"Pagamento desfeito");else desfazer(x);}));
-      li.appendChild(ca);ul.appendChild(li);
+      li.appendChild(ca);tocavel(li,()=>abrirForm(x,null,pi));ul.appendChild(li);
     });
   }
 
@@ -1169,11 +1174,14 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       }
       ca.appendChild(btn("Editar","btn-ghost",()=>abrirForm(x)));
       ca.appendChild(btn("Excluir","btn-ghost",()=>{confirmando=x.id;render();}));
+      tocavel(li,()=>abrirForm(x));
     }
     li.appendChild(ca);
     return li;
   }
   function limpo(x){const {id,...rest}=x;return rest;}
+  // Tocar na linha abre a edição (os botões da linha continuam com a própria ação).
+  function tocavel(li,fn){li.classList.add("tocavel");li.addEventListener("click",ev=>{if(ev.target.closest("button,a,input,select,textarea"))return;if(String(getSelection())!=="")return;fn();});}
 
   // ---------- ações ----------
   function pagar(x,descontar){
@@ -1215,8 +1223,11 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
     $("valor-help").textContent=t==="negativada"?"Valor cobrado hoje":"Valor da parcela ou da conta";
   }
   form.querySelectorAll('input[name="tipo"]').forEach(r=>r.addEventListener("change",()=>setTipo(r.value)));
-  function abrirForm(x,tipoPadrao){
+  let editPag=-1;
+  function abrirForm(x,tipoPadrao,pagIdx){
     editId=x?x.id:null;form.reset();$("f-err").textContent="";
+    const pg=x&&pagIdx>=0?(x.pagamentos||[])[pagIdx]:null;
+    editPag=pg?pagIdx:-1;$("campo-pagoem").hidden=!pg;$("f-pagoem").value=pg?String(pg.data||"").slice(0,10):"";
     $("dlg-titulo").textContent=x?(x.tipo==="negativada"?"Editar negativada":"Editar conta"):(tipoPadrao==="negativada"?"Nova negativada":"Nova conta");
     $("btn-salvar").textContent=x?"Salvar alterações":"Cadastrar";
     if(x){
@@ -1247,6 +1258,8 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
     else if(pt&&pa&&pa>pt)err="A parcela atual não pode ser maior que o total de parcelas.";
     else if($("f-rec").checked&&!venc)err="Uma conta fixa precisa de data de vencimento para repetir todo mês.";
     else if(tipo==="negativada"&&acordo!==null&&!(acordo>0))err="O valor do acordo precisa ser um número, por exemplo 420,00.";
+    const pagoEm=editPag>=0?$("f-pagoem").value:"";
+    if(!err&&editPag>=0&&!pagoEm)err="Informe a data em que você pagou.";
     if(err){$("f-err").textContent=err;return;}
     const antigo=editId?dividas.find(d=>d.id===editId):null;
     const data={...(antigo?limpo(antigo):{status:"pendente",criadaEm:new Date().toISOString(),pagamentos:[]}),
@@ -1254,6 +1267,10 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       valor:r2(valor),vencimento:venc,recorrente:$("f-rec").checked,usaCheque:$("f-cheque").checked,parcelaAtual:pt?(pa||1):null,parcelaTotal:pt||null,
       orgao:tipo==="negativada"?($("f-orgao").value||null):null,acordo:tipo==="negativada"&&acordo?r2(acordo):null,
       obs:$("f-obs").value.trim(),prioridade:$("f-prio").value?Number($("f-prio").value):null,exemplo:false};
+    if(antigo&&editPag>=0&&(antigo.pagamentos||[])[editPag]){
+      data.pagamentos=antigo.pagamentos.map((q,i)=>i===editPag?{...q,data:pagoEm}:q);
+      if(antigo.status==="paga"&&editPag===antigo.pagamentos.length-1)data.pagaEm=pagoEm;
+    }
     dlg.close();
     if(editId)await salvar(editId,data,"Alterações salvas");
     else{data.atualizadaEm=new Date().toISOString();try{await store.add("dividas",data);toast("Cadastrado");}catch(e){toast("Não foi possível cadastrar. Tente de novo.");}}
