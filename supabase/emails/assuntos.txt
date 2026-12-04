@@ -1,0 +1,3 @@
+confirmar-cadastro: Confirme a sua conta no Assistente Financeiro
+nova-senha: Crie uma nova senha no Assistente Financeiro
+trocar-email: Confirme o seu novo e-mail no Assistente Financeiro
