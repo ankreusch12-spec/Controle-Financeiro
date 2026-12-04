@@ -18,6 +18,9 @@ Os dados **não ficam neste repositório**. No claude.ai a página usa o banco d
 (coleções `dividas`, `gastos`, `historico` e `financas`, com leitura e escrita só para a dona).
 Aberta fora do claude.ai, ela guarda tudo no `localStorage` do navegador.
 
+Na **versão instalável** (Vercel), a página pede e-mail e senha e guarda os dados no Supabase,
+numa tabela em que cada pessoa só enxerga as próprias linhas. Passo a passo: [docs/instalar-no-celular.md](docs/instalar-no-celular.md).
+
 O repositório é público: não faça commit de planilhas, extratos ou qualquer arquivo com valores reais.
 O `.gitignore` já bloqueia `.xlsx`, `.csv`, `.ofx` e `.pdf`.
 

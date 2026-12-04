@@ -25,3 +25,47 @@ Data: 03/12/2026. Escopo: `minhas-dividas/index.html` (revisão focada, modo gui
 3. **Compartilhamento**: se o artifact for compartilhado com alguém como editor, essa pessoa passa a ver e alterar todos os dados. Compartilhe só como leitura, ou não compartilhe.
 
 Nenhuma vulnerabilidade confirmada.
+
+---
+
+# Revisão de segurança: versão instalável (Vercel + Supabase)
+
+Data: 04/12/2026. Escopo: `minhas-dividas/index.html` (login, banco, cópia de segurança), `scripts/build.mjs`,
+`supabase/schema.sql`, `vercel.json`. Revisão focada, modo guia da skill `security-audit`.
+
+## Limites de confiança
+
+| Quem | O que pode | Controle |
+|---|---|---|
+| Qualquer pessoa com o link | Abrir a página de login | Sem login, o papel `anon` não tem permissão nenhuma na tabela (`revoke all`) |
+| Usuária com login | Ler e alterar só as próprias linhas | RLS em `registros`: `auth.uid() = user_id` em select, insert, update e delete (`force row level security`) |
+| Quem lê o repositório público | Ver o código | Nenhuma chave nem valor no repo; URL e chave pública entram só no build, pelas variáveis da Vercel |
+
+## O que foi verificado
+
+- **Isolamento dos dados (testado)**: o `schema.sql` foi rodado num PostgreSQL 16 local com papéis `anon` e `authenticated`.
+  Uma usuária grava e atualiza os próprios registros; gravar com o `user_id` de outra é recusado pela RLS; outra usuária
+  vê 0 linhas e não consegue alterar nem apagar; `anon` recebe *permission denied*; coleção desconhecida é recusada.
+- **Fluxo do app (testado)**: com o Supabase simulado no navegador, senha errada mostra erro, senha certa abre o app,
+  uma conta nova é gravada e volta após recarregar. Nenhum erro de CSP no console.
+- **Chave errada**: o build recusa `sb_secret_...` e JWT com papel diferente de `anon`, para a chave secreta nunca ir parar na página.
+- **XSS**: continua sem `innerHTML`/`eval`. A página publicada tem CSP com *hash* dos scripts: só os scripts do próprio app rodam.
+  Isso também protege o token de login guardado no navegador.
+- **Clickjacking e vazamento**: `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `noindex`.
+- **Restaurar cópia**: aceita só JSON do app, até 2 MB, coleções conhecidas e ids de até 100 caracteres; cada registro no banco tem limite de 64 KB.
+- **Dependências**: nenhuma biblioteca externa; o login e o banco usam `fetch` direto na API do Supabase.
+
+## Depende de configuração no Supabase (conferir à mão)
+
+1. **Cadastro desligado** (*Allow new users to sign up* = off). Mesmo ligado, um estranho não veria os seus dados (RLS),
+   mas poderia criar conta e ocupar espaço do plano grátis.
+2. **Login anônimo desligado** (*Allow anonymous sign-ins* = off, o padrão). Ligado, qualquer um ganharia uma sessão de usuário (ainda isolada pela RLS).
+3. **Senha forte** e limites de tentativas de login (o Supabase já limita por padrão).
+
+## Pontos de atenção (risco baixo)
+
+1. A sessão de login fica no navegador do celular. Em aparelho compartilhado, use **Sair**.
+2. O arquivo de **cópia de segurança** tem todos os valores. Apague depois de usar.
+3. O Google Fonts continua revelando o IP a quem abre a página.
+
+Nenhuma vulnerabilidade confirmada.

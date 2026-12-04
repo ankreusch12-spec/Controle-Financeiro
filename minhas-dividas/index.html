@@ -181,6 +181,14 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--olive-dark);color:#F2EADB;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .foot{font-size:12px;color:var(--muted);padding-bottom:28px}
+.foot-acts{display:flex;flex-wrap:wrap;gap:8px;margin:-16px 0 28px}
+body.bloqueado .hero,body.bloqueado main{display:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box}
+.login-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.login-card h1{margin:0;font-family:var(--f-display);font-size:26px;color:var(--wine)}
+.login-card p{margin:0;color:var(--muted);font-size:14px}
+.login-card input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.login-erro{color:var(--wine);font-size:13px;min-height:1em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* v3: orçamento, histórico, gastos */
@@ -299,6 +307,17 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .plan-sum{padding:12px 16px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
 @media (max-width:560px){.plan-row{grid-template-columns:24px minmax(0,1fr)}.plan-row .v,.plan-row .after{grid-column:2;text-align:left}}
 </style>
+
+<section class="login" id="login" hidden>
+  <form class="login-card" id="login-form" novalidate>
+    <h1>Assistente Financeiro</h1>
+    <p>Entre com o seu e-mail e senha.</p>
+    <label class="field"><span>E-mail</span><input id="login-email" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Senha</span><input id="login-senha" type="password" autocomplete="current-password" required></label>
+    <p class="login-erro" id="login-erro" role="alert"></p>
+    <button class="btn btn-primary" type="submit" id="login-btn">Entrar</button>
+  </form>
+</section>
 
 <header class="hero">
   <div class="wrap">
@@ -482,6 +501,17 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   </div>
 
   <p class="foot" id="status-armaz">Carregando suas dívidas…</p>
+  <div class="foot-acts">
+    <button class="btn btn-sm btn-ghost" id="btn-backup" type="button">Baixar cópia dos dados</button>
+    <label class="btn btn-sm btn-ghost" for="arq-backup">Restaurar cópia</label>
+    <input id="arq-backup" type="file" accept="application/json,.json" hidden>
+    <button class="btn btn-sm btn-ghost" id="btn-sair" type="button" hidden>Sair</button>
+  </div>
+  <div class="notice" id="aviso-restaurar" hidden>
+    <span id="restaurar-txt"></span>
+    <button class="btn btn-sm btn-primary" id="btn-restaurar-ok" type="button">Restaurar</button>
+    <button class="btn btn-sm btn-ghost" id="btn-restaurar-nao" type="button">Cancelar</button>
+  </div>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlg-titulo">
@@ -1268,7 +1298,9 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
   });
 
   // ---------- armazenamento ----------
+  const brutos={};
   function aplicar(colecao,docs){
+    brutos[colecao]=docs;
     if(colecao==="dividas")dividas=docs;
     else if(colecao==="gastos")gastos=docs;
     else if(colecao==="historico")historico=docs;
@@ -1293,8 +1325,102 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
     store=localStore();$("aviso-local").hidden=false;$("status-armaz").textContent=motivo;
   }
 
+  // ---------- versão instalável: login + banco privado (Supabase) ----------
+  // A configuração só existe na versão publicada (injetada no build pelas variáveis de ambiente).
+  const CFG=window.APP_CONFIG||null;
+  function supaStore(){
+    const URLB=CFG.url.replace(/\/+$/,""), CHAVE=CFG.key, KS="af:sessao";
+    let sessao=null;try{sessao=JSON.parse(localStorage.getItem(KS)||"null");}catch(e){sessao=null;}
+    const guardar=(s)=>{sessao=s;try{s?localStorage.setItem(KS,JSON.stringify(s)):localStorage.removeItem(KS);}catch(e){}};
+    async function auth(tipo,corpo){
+      const r=await fetch(URLB+"/auth/v1/token?grant_type="+tipo,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+      if(!r.ok)throw new Error(r.status===400?"credenciais":"rede");
+      const j=await r.json();
+      guardar({access_token:j.access_token,refresh_token:j.refresh_token,expira:Date.now()+(j.expires_in||3600)*1000});
+    }
+    async function renovar(){if(!sessao||!sessao.refresh_token)throw new Error("sem-sessao");try{await auth("refresh_token",{refresh_token:sessao.refresh_token});}catch(e){if(e.message==="credenciais"){guardar(null);mostrarLogin();throw new Error("sem-sessao");}throw e;}}
+    async function api(caminho,op={},tentou){
+      if(!sessao)throw new Error("sem-sessao");
+      if(Date.now()>sessao.expira-60000)await renovar();
+      const r=await fetch(URLB+"/rest/v1/"+caminho,{...op,headers:{apikey:CHAVE,Authorization:"Bearer "+sessao.access_token,"Content-Type":"application/json",...(op.headers||{})}});
+      if(r.status===401&&!tentou){await renovar();return api(caminho,op,true);}
+      if(r.status===401){guardar(null);mostrarLogin();throw new Error("sem-sessao");}
+      if(!r.ok)throw new Error("rede");
+      return r.status===204?null:r.json();
+    }
+    const enc=encodeURIComponent;
+    function local(c,fn){const arr=(brutos[c]||[]).map(x=>({...x}));aplicar(c,fn(arr));render();}
+    async function carregar(){
+      const linhas=await api("registros?select=colecao,id,dados");
+      const por={};COLECOES.forEach(c=>por[c]=[]);
+      (linhas||[]).forEach(l=>{if(por[l.colecao]&&l.dados&&typeof l.dados==="object")por[l.colecao].push({...l.dados,id:l.id});});
+      COLECOES.forEach(c=>aplicar(c,por[c]));
+      carregado=true;render();gravarHistorico();
+    }
+    const st={
+      setDoc:async(c,id,d)=>{const {id:_x,...dados}=d;await api("registros?on_conflict=user_id,colecao,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({colecao:c,id:String(id),dados})});local(c,arr=>arr.filter(x=>x.id!==id).concat([{...dados,id:String(id)}]));},
+      add:async(c,d)=>{const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await st.setDoc(c,id,d);},
+      remove:async(c,id)=>{await api("registros?colecao=eq."+enc(c)+"&id=eq."+enc(id),{method:"DELETE"});local(c,arr=>arr.filter(x=>x.id!==id));},
+      entrar:async(email,senha)=>{await auth("password",{email,password:senha});},
+      sair:async()=>{try{if(sessao)await fetch(URLB+"/auth/v1/logout",{method:"POST",headers:{apikey:CHAVE,Authorization:"Bearer "+sessao.access_token}});}catch(e){}guardar(null);location.reload();},
+      logado:()=>!!sessao,
+      carregar
+    };
+    return st;
+  }
+  function mostrarLogin(){document.body.classList.add("bloqueado");$("login").hidden=false;setTimeout(()=>$("login-email").focus(),0);}
+  async function abrirApp(){
+    document.body.classList.remove("bloqueado");$("login").hidden=true;$("btn-sair").hidden=false;
+    $("status-armaz").textContent="Carregando…";
+    try{await store.carregar();$("status-armaz").textContent="Salvo na sua conta, protegido por login. Os dados aparecem em qualquer aparelho em que você entrar.";}
+    catch(e){if(e.message!=="sem-sessao")$("status-armaz").textContent="Sem conexão agora. Tente de novo em instantes.";}
+  }
+
+  // ---------- cópia de segurança (baixar / restaurar) ----------
+  $("btn-backup").onclick=()=>{
+    const dados={app:"assistente-financeiro",versao:1,exportadoEm:new Date().toISOString(),colecoes:{}};
+    COLECOES.forEach(c=>dados.colecoes[c]=(brutos[c]||[]).map(x=>({...x})));
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(dados,null,1)],{type:"application/json"}));
+    a.download="assistente-financeiro-"+hojeISO()+".json";document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+    toast("Cópia baixada. Guarde em lugar seguro: ela tem os seus valores.");
+  };
+  $("arq-backup").onchange=async(ev)=>{
+    const f=ev.target.files&&ev.target.files[0];ev.target.value="";
+    if(!f||!store)return;
+    if(f.size>2*1024*1024){toast("Arquivo grande demais para ser uma cópia do app.");return;}
+    let j;try{j=JSON.parse(await f.text());}catch(e){toast("Esse arquivo não é uma cópia do app.");return;}
+    if(!j||j.app!=="assistente-financeiro"||!j.colecoes||typeof j.colecoes!=="object"){toast("Esse arquivo não é uma cópia do app.");return;}
+    const itens=[];
+    COLECOES.forEach(c=>{const arr=j.colecoes[c];if(Array.isArray(arr))arr.forEach(d=>{if(d&&typeof d==="object"&&!Array.isArray(d)&&typeof d.id==="string"&&d.id&&d.id.length<=100)itens.push([c,d]);});});
+    if(!itens.length){toast("A cópia está vazia.");return;}
+    restaurando=itens;$("restaurar-txt").textContent="Restaurar "+itens.length+" registros desta cópia? Itens iguais aos que já existem serão substituídos.";$("aviso-restaurar").hidden=false;
+  };
+  let restaurando=null;
+  $("btn-restaurar-nao").onclick=()=>{restaurando=null;$("aviso-restaurar").hidden=true;};
+  $("btn-restaurar-ok").onclick=async()=>{
+    const itens=restaurando;restaurando=null;$("aviso-restaurar").hidden=true;if(!itens)return;
+    let ok=0;for(const [c,d] of itens){try{await store.setDoc(c,d.id,d);ok++;}catch(e){}}
+    toast(ok===itens.length?"Cópia restaurada.":"Restaurei "+ok+" de "+itens.length+". Tente de novo para o resto.");
+  };
+  $("btn-sair").onclick=()=>{if(store&&store.sair)store.sair();};
+
   render();
-  (async()=>{
+  if(CFG){
+    store=supaStore();
+    $("login-form").onsubmit=async(ev)=>{
+      ev.preventDefault();
+      const email=$("login-email").value.trim(),senha=$("login-senha").value;
+      if(!email||!senha){$("login-erro").textContent="Preencha e-mail e senha.";return;}
+      $("login-btn").disabled=true;$("login-erro").textContent="";
+      try{await store.entrar(email,senha);$("login-senha").value="";abrirApp();}
+      catch(e){$("login-erro").textContent=e.message==="credenciais"?"E-mail ou senha incorretos.":"Não consegui conectar. Verifique a internet.";}
+      finally{$("login-btn").disabled=false;}
+    };
+    if(store.logado())abrirApp();else mostrarLogin();
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.logado()&&carregado)store.carregar().catch(()=>{});});
+  }else (async()=>{
     const timer=setTimeout(()=>usarLocal("Salvo neste navegador."),10000);
     let db=null;
     try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}

@@ -5,3 +5,6 @@
 *.ofx
 *.pdf
 .env
+dist/
+node_modules/
+.vercel/
