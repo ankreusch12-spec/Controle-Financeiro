@@ -15,18 +15,8 @@
   --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1B1E10; --surface:#252916; --surface-2:#2F3420; --line:#434A2B; --ink:#EDE4D3; --muted:#B5AE96;
-  --band:#2B3018; --band-ink:#EDE4D3; --band-muted:#B5AE96;
-  --danger:#D98A93; --danger-strong:#5E0B15; --danger-soft:#3A1A1C; --danger-ink:#F0C3C8;
-  --ok:#A9AF74; --ok-soft:#2E331D; --warn-soft:#3A3220; --warn-ink:#E8CD94;
-  --focus:#D98A93; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1B1E10; --surface:#252916; --surface-2:#2F3420; --line:#434A2B; --ink:#EDE4D3; --muted:#B5AE96;
-  --band:#2B3018; --band-ink:#EDE4D3; --band-muted:#B5AE96;
-  --danger:#D98A93; --danger-strong:#5E0B15; --danger-soft:#3A1A1C; --danger-ink:#F0C3C8;
-  --ok:#A9AF74; --ok-soft:#2E331D; --warn-soft:#3A3220; --warn-ink:#E8CD94;
-  --focus:#D98A93; color-scheme:dark}
+/* Sempre o tema claro (vinho e bege), mesmo com o sistema em modo escuro. */
+:root,:root[data-theme]{color-scheme:light}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -183,12 +173,24 @@ form .body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px
 .foot{font-size:12px;color:var(--muted);padding-bottom:28px}
 .foot-acts{display:flex;flex-wrap:wrap;gap:8px;margin:-16px 0 28px}
 body.bloqueado .hero,body.bloqueado main{display:none}
-.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box}
-.login-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
-.login-card h1{margin:0;font-family:var(--f-display);font-size:26px;color:var(--wine)}
-.login-card p{margin:0;color:var(--muted);font-size:14px}
-.login-card input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.login-erro{color:var(--wine);font-size:13px;min-height:1em}
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 20px;background:var(--bg)}
+.login-card{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;animation:entrar .5s cubic-bezier(.2,.8,.2,1) both}
+.login-logo{width:72px;height:72px;border-radius:18px;align-self:center;box-shadow:0 8px 24px rgba(94,11,21,.25);animation:logo .6s cubic-bezier(.2,.8,.2,1) both}
+.login-card h1{margin:4px 0 6px;font-family:var(--f-display);font-size:20px;text-align:center;color:var(--wine-dark)}
+.login-card input{font:inherit;font-size:16px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.login-card input:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 3px rgba(144,50,61,.15)}
+.login-card .btn{height:46px;border-radius:10px;margin-top:4px;transition:transform .12s,filter .15s}
+.login-card .btn:active{transform:scale(.98)}
+.login-card .btn:disabled{filter:saturate(.6) opacity(.8)}
+.login-erro{color:var(--wine);font-size:13px;min-height:1em;margin:0;text-align:center}
+.login-erro:empty{display:none}
+.login-erro.tremer{animation:tremer .3s}
+body.saindo-login .login-card{animation:sair .25s ease-in both}
+@keyframes entrar{from{opacity:0;transform:translateY(12px)}}
+@keyframes logo{from{opacity:0;transform:scale(.85)}}
+@keyframes sair{to{opacity:0;transform:translateY(-8px)}}
+@keyframes tremer{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.login-card,.login-logo,.login-erro.tremer,body.saindo-login .login-card{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* v3: orçamento, histórico, gastos */
@@ -310,10 +312,10 @@ body.bloqueado .hero,body.bloqueado main{display:none}
 
 <section class="login" id="login" hidden>
   <form class="login-card" id="login-form" novalidate>
+    <img class="login-logo" src="/apple-touch-icon.png" alt="" width="72" height="72">
     <h1>Assistente Financeiro</h1>
-    <p>Entre com o seu e-mail e senha.</p>
-    <label class="field"><span>E-mail</span><input id="login-email" type="email" autocomplete="username" required></label>
-    <label class="field"><span>Senha</span><input id="login-senha" type="password" autocomplete="current-password" required></label>
+    <input id="login-email" type="email" autocomplete="username" inputmode="email" placeholder="E-mail" aria-label="E-mail" required>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
     <p class="login-erro" id="login-erro" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="login-btn">Entrar</button>
   </form>
@@ -1414,8 +1416,8 @@ body.bloqueado .hero,body.bloqueado main{display:none}
       const email=$("login-email").value.trim(),senha=$("login-senha").value;
       if(!email||!senha){$("login-erro").textContent="Preencha e-mail e senha.";return;}
       $("login-btn").disabled=true;$("login-erro").textContent="";
-      try{await store.entrar(email,senha);$("login-senha").value="";abrirApp();}
-      catch(e){$("login-erro").textContent=e.message==="credenciais"?"E-mail ou senha incorretos.":"Não consegui conectar. Verifique a internet.";}
+      try{await store.entrar(email,senha);$("login-senha").value="";document.body.classList.add("saindo-login");setTimeout(()=>{document.body.classList.remove("saindo-login");abrirApp();},matchMedia("(prefers-reduced-motion:reduce)").matches?0:220);}
+      catch(e){const er=$("login-erro");er.textContent=e.message==="credenciais"?"E-mail ou senha incorretos.":"Não consegui conectar. Verifique a internet.";er.classList.remove("tremer");void er.offsetWidth;er.classList.add("tremer");}
       finally{$("login-btn").disabled=false;}
     };
     if(store.logado())abrirApp();else mostrarLogin();
