@@ -122,8 +122,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .item .stripe{grid-row:1/span 4}
 }
 .item:last-child{border-bottom:0}
-.item.tocavel{cursor:pointer}
-@media (hover:hover){.item.tocavel:hover{background:var(--surface-2)}}
+.tocavel{cursor:pointer}
+@media (hover:hover){.tocavel:hover{background:var(--surface-2)}}
 .stripe{border-radius:0 3px 3px 0;background:var(--line)}
 .item.s-soon .stripe{background:var(--olive)}
 .item.s-today .stripe{background:var(--wine)}
@@ -1147,7 +1147,7 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
 
     // ações
     const ca=el("div","c-acts");
-    if(x._proj){ca.appendChild(pill("Previsto","fixa"));li.appendChild(ca);return li;}
+    if(x._proj){const orig=dividas.find(d=>d.id===x.id)||x;ca.appendChild(pill("Previsto","fixa"));ca.appendChild(btn("Editar","btn-ghost",()=>abrirForm(orig)));tocavel(li,()=>abrirForm(orig));li.appendChild(ca);return li;}
     if(pagando===x.id){
       const ci=chequeInfo(x),vp=Number(x.acordo)||Number(x.valor)||0,sd=forma(x)==="debito"?(ci?ci.transferir:vp):vp;
       const c=el("div","confirm");c.style.color="var(--ink)";
