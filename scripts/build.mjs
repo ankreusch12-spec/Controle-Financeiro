@@ -45,8 +45,9 @@ const head = `
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#5E0B15">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icone-a-32.png">
+<link rel="apple-touch-icon" href="/icone-a-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Financeiro">
@@ -65,6 +66,8 @@ const contato = (process.env.CONTATO_EMAIL || "").trim();
 if (contato && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(contato)) falha("CONTATO_EMAIL inválido.");
 writeFileSync("dist/privacidade.html", readFileSync("pwa/privacidade.html", "utf8").replace("<!--CONTATO-->",
   contato ? `<p>Dúvidas ou pedidos sobre os seus dados: <a href="mailto:${contato}">${contato}</a>.</p>` : ""));
-for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"])
+for (const f of ["manifest.webmanifest", "icone-a-192.png", "icone-a-512.png", "icone-a-180.png", "icone-a-32.png", "favicon.ico"])
   copyFileSync("pwa/" + f, "dist/" + f);
+// Os e-mails do Supabase usam /apple-touch-icon.png: mantém esse endereço com o ícone novo.
+copyFileSync("pwa/icone-a-180.png", "dist/apple-touch-icon.png");
 console.log("✔ dist/ pronto");
