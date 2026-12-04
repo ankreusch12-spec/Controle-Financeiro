@@ -1371,7 +1371,8 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       if(r.status===401&&!tentou){await renovar();return api(caminho,op,true);}
       if(r.status===401){guardar(null);mostrarLogin();throw new Error("sem-sessao");}
       if(!r.ok)throw new Error("rede");
-      return r.status===204?null:r.json();
+      // Gravações usam return=minimal: a resposta vem vazia (200, 201 ou 204).
+      const txt=await r.text();return txt?JSON.parse(txt):null;
     }
     function local(c,fn){const arr=(brutos[c]||[]).map(x=>({...x}));aplicar(c,fn(arr));render();}
     async function carregar(){
