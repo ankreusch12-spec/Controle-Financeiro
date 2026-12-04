@@ -1,0 +1,10 @@
+# Este repositório é público: nunca versionar dados financeiros pessoais.
+*.xlsx
+*.xls
+*.csv
+*.ofx
+*.pdf
+.env
+dist/
+node_modules/
+.vercel/
