@@ -31,8 +31,8 @@ Entre com o e-mail e a senha do passo 1.3.
 
 ## Levar os dados do app do Claude
 
-No app do Claude, no fim da página, toque em **Baixar cópia dos dados**. No app novo, depois de entrar,
-toque em **Restaurar cópia** e escolha o arquivo. Depois apague o arquivo baixado: ele tem os seus valores.
+O app do Claude não deixa baixar arquivos, então peça ao Claude, no projeto, para gerar a cópia
+(um arquivo `.json`). No app novo, depois de entrar, toque em **Restaurar cópia** e escolha o arquivo. Depois apague o arquivo baixado: ele tem os seus valores.
 
 ## Bom saber
 

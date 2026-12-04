@@ -501,7 +501,7 @@ body.bloqueado .hero,body.bloqueado main{display:none}
   </div>
 
   <p class="foot" id="status-armaz">Carregando suas dívidas…</p>
-  <div class="foot-acts">
+  <div class="foot-acts" id="foot-acts" hidden>
     <button class="btn btn-sm btn-ghost" id="btn-backup" type="button">Baixar cópia dos dados</button>
     <label class="btn btn-sm btn-ghost" for="arq-backup">Restaurar cópia</label>
     <input id="arq-backup" type="file" accept="application/json,.json" hidden>
@@ -1408,7 +1408,7 @@ body.bloqueado .hero,body.bloqueado main{display:none}
 
   render();
   if(CFG){
-    store=supaStore();
+    store=supaStore();$("foot-acts").hidden=false;
     $("login-form").onsubmit=async(ev)=>{
       ev.preventDefault();
       const email=$("login-email").value.trim(),senha=$("login-senha").value;
