@@ -34,3 +34,17 @@ begin new.atualizado_em := now(); return new; end $$;
 drop trigger if exists registros_tocar on public.registros;
 create trigger registros_tocar before update on public.registros
 for each row execute function public.registros_tocar();
+
+-- Botão "Excluir minha conta": apaga o login da própria pessoa (e, em cascata, todos os registros dela).
+create or replace function public.excluir_minha_conta() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'sem login';
+  end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
+revoke all on function public.excluir_minha_conta() from public, anon;
+grant execute on function public.excluir_minha_conta() to authenticated;
+revoke all on function public.registros_tocar() from public, anon, authenticated;

@@ -69,3 +69,38 @@ Data: 04/12/2026. Escopo: `minhas-dividas/index.html` (login, banco, cópia de s
 3. O Google Fonts continua revelando o IP a quem abre a página.
 
 Nenhuma vulnerabilidade confirmada.
+
+---
+
+# Revisão de segurança: cadastro aberto
+
+Data: 04/12/2026. Escopo: criar conta, confirmação por e-mail, "Esqueci a senha", "Excluir minha conta" e política de privacidade.
+Revisão focada, modo guia da skill `security-audit`.
+
+## O que foi verificado
+
+- **Isolamento entre pessoas (testado)**: a RLS continua igual; uma conta nova começa vazia e não enxerga linhas de ninguém.
+- **Excluir conta (testado no PostgreSQL 16)**: `excluir_minha_conta()` apaga só `auth.uid()` (e, em cascata, os registros dela).
+  Outra conta continua intacta; sem login (`anon`) dá *permission denied*; sessão sem usuário dá erro. A função é
+  `security definer` com `search_path` vazio, e só `authenticated` pode executá-la.
+- **Links do e-mail**: a sessão que volta no fim do endereço (`#access_token=...`) só é aceita para os tipos do Supabase
+  (`signup`, `recovery`, `invite`, `magiclink`, `email_change`) e é apagada do endereço na hora (`history.replaceState`).
+  O `redirect_to` é sempre o próprio site, e o Supabase só aceita endereços da lista de *Redirect URLs*.
+- **Descoberta de e-mails cadastrados**: "Esqueci a senha" sempre mostra a mesma mensagem; com confirmação de e-mail
+  ligada, o Supabase também não revela se o e-mail já existe no cadastro.
+- **Senha**: mínimo de 8 caracteres no app, com confirmação; o Supabase recusa senhas fracas conforme a configuração.
+- **Política de privacidade** (`/privacidade.html`): sem scripts, com CSP `default-src 'none'`.
+
+## Depende de configuração no Supabase (conferir à mão)
+
+1. **SMTP próprio**: o e-mail padrão do Supabase só envia para membros da organização e com limite baixo. Sem SMTP próprio, ninguém de fora recebe o link de confirmação.
+2. **Site URL e Redirect URLs** com o endereço do app na Vercel.
+3. **Confirm email** ligado e **senha mínima** de 8 caracteres (Authentication → Sign In / Providers → Email).
+4. **Limites de envio** (Authentication → Rate Limits): manter os padrões. Se aparecer cadastro em massa, ligar CAPTCHA (Turnstile ou hCaptcha) em Attack Protection.
+
+## Ponto de atenção
+
+Abrir o cadastro faz do app um serviço que guarda dados de outras pessoas. A administradora do projeto no Supabase
+tem acesso técnico a esses dados; a política de privacidade diz isso com clareza e oferece exportação e exclusão no próprio app.
+
+Nenhuma vulnerabilidade confirmada.
