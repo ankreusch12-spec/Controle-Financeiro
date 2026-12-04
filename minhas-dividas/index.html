@@ -1421,7 +1421,9 @@ body.saindo-login .login-card{animation:sair .25s ease-in both}
       finally{$("login-btn").disabled=false;}
     };
     if(store.logado())abrirApp();else mostrarLogin();
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.logado()&&carregado)store.carregar().catch(()=>{});});
+    // Ao voltar para o app, confere se saiu versão nova e recarrega sozinho.
+    async function conferirVersao(){try{const r=await fetch("/versao.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&CFG.versao&&v!==CFG.versao)location.reload();}catch(e){}}
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)conferirVersao();if(!document.hidden&&store.logado()&&carregado)store.carregar().catch(()=>{});});
   }else (async()=>{
     const timer=setTimeout(()=>usarLocal("Salvo neste navegador."),10000);
     let db=null;

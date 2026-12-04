@@ -22,7 +22,8 @@ if (key.startsWith("eyJ")) {
 
 let html = readFileSync("minhas-dividas/index.html", "utf8");
 
-const config = `window.APP_CONFIG=${JSON.stringify({ url, key }).replace(/</g, "\\u003c")};`;
+const versao = (process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now())).slice(0, 12);
+const config = `window.APP_CONFIG=${JSON.stringify({ url, key, versao }).replace(/</g, "\\u003c")};`;
 const hashes = [config, ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])]
   .map((src) => `'sha256-${createHash("sha256").update(src).digest("base64")}'`);
 
@@ -32,7 +33,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  `connect-src ${url}`,
+  `connect-src 'self' ${url}`,
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -58,6 +59,7 @@ html = html.replace("</head>", head);
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 writeFileSync("dist/index.html", html);
+writeFileSync("dist/versao.txt", versao);
 for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"])
   copyFileSync("pwa/" + f, "dist/" + f);
 console.log("✔ dist/ pronto");
